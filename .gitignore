@@ -5,7 +5,7 @@ dist/
 .code-graph/
 # ADR-01: Never commit 304MB 3D binary assets into Git
 public/3d-data
-data/
+/data/
 *.bin
 *.tgz
 *.tar.gz

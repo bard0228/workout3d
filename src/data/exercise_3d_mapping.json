@@ -1,0 +1,1660 @@
+[
+  {
+    "id": "06ed5cdf-d757-45f0-8f92-d7e87931996b",
+    "name": "單手繩索垂式彎舉",
+    "category": "手臂",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "cable-rope-hammer-curl",
+    "clipName": "Cable Rope Hammer Curl",
+    "muscleShares": {
+      "Biceps": 0.9,
+      "Forearms": 0.8
+    },
+    "mistakesCount": 3,
+    "note": "繩索垂式彎舉（共用）"
+  },
+  {
+    "id": "0b14a0ba-e1a4-41b6-b862-217a51361c64",
+    "name": "三頭過頭屈伸（龍門架）",
+    "category": "手臂",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "cable-rope-overhead-tricep-extension",
+    "clipName": "Cable Rope Overhead Tricep Extension",
+    "muscleShares": {
+      "Triceps": 1.0
+    },
+    "mistakesCount": 3,
+    "note": "繩索過頭三頭伸展"
+  },
+  {
+    "id": "0b8c74cd-497f-4034-96b8-a22fd711b0b9",
+    "name": "器械槓片平胸推",
+    "category": "胸部",
+    "mode": "REPS",
+    "hasPhoto": false,
+    "clipId": "lever-lying-chest-press-plate-loaded",
+    "clipName": "Lever Lying Chest Press Plate Loaded",
+    "muscleShares": {
+      "Chest": 1.0,
+      "Front Delts": 0.6,
+      "Triceps": 0.6
+    },
+    "mistakesCount": 3,
+    "note": "槓片式平胸推"
+  },
+  {
+    "id": "10f5442e-1e0b-4522-bba9-c59aaef88d22",
+    "name": "窄握槓片划船（含自重）",
+    "category": "背部",
+    "mode": "REPS",
+    "hasPhoto": false,
+    "clipId": "machine-neutral-row",
+    "clipName": "Machine Neutral Row",
+    "muscleShares": {
+      "Upper Back": 1.0,
+      "Lats": 0.9,
+      "Rear Delts": 0.6,
+      "Biceps": 0.6,
+      "Traps": 0.5,
+      "Lower Back": 0.4
+    },
+    "mistakesCount": 3,
+    "note": "器械對握窄距划船"
+  },
+  {
+    "id": "10f9c44b-a8ed-4ab4-b48b-1522a5aef40f",
+    "name": "器械反向飛鳥",
+    "category": "肩膀",
+    "mode": "REPS",
+    "hasPhoto": false,
+    "clipId": "reverse-pec-deck",
+    "clipName": "Reverse Pec Deck",
+    "muscleShares": {
+      "Rear Delts": 1.0,
+      "Upper Back": 0.7,
+      "Traps": 0.4
+    },
+    "mistakesCount": 3,
+    "note": "器械反向蝴蝶機"
+  },
+  {
+    "id": "1279067b-0c3a-4688-a934-37f6ac6ce86f",
+    "name": "器械上斜胸推",
+    "category": "胸部",
+    "mode": "REPS",
+    "hasPhoto": false,
+    "clipId": "incline-machine-chest-press",
+    "clipName": "Incline Machine Chest Press",
+    "muscleShares": {
+      "Chest": 0.9,
+      "Front Delts": 0.8,
+      "Triceps": 0.6
+    },
+    "mistakesCount": 3,
+    "note": "上斜器械胸推"
+  },
+  {
+    "id": "13ccb5c2-de31-4b8c-ab34-ed3d6994231a",
+    "name": "槓鈴上胸推",
+    "category": "胸部",
+    "mode": "REPS",
+    "hasPhoto": false,
+    "clipId": "barbell-incline-bench-press",
+    "clipName": "Barbell Incline Bench Press",
+    "muscleShares": {
+      "Chest": 0.9,
+      "Front Delts": 0.8,
+      "Triceps": 0.6
+    },
+    "mistakesCount": 2,
+    "note": "槓鈴上斜臥推"
+  },
+  {
+    "id": "1730985a-d099-414a-af9c-c2a81517e3e8",
+    "name": "器械微臥肩推",
+    "category": "肩膀",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "machine-plate-loaded-front-military-press",
+    "clipName": "Machine Plate Loaded Front Military Press",
+    "muscleShares": {
+      "Front Delts": 1.0,
+      "Side Delts": 0.7,
+      "Triceps": 0.7,
+      "Traps": 0.3
+    },
+    "mistakesCount": 3,
+    "note": "微斜槓片肩推機"
+  },
+  {
+    "id": "177503cf-983d-4973-982b-236b5c42a871",
+    "name": "大腿推蹬訓練機",
+    "category": "腿部",
+    "mode": "REPS",
+    "hasPhoto": false,
+    "clipId": "machine-leg-press",
+    "clipName": "Machine Leg Press",
+    "muscleShares": {
+      "Quads": 1.0,
+      "Glutes": 0.8,
+      "Adductors": 0.4,
+      "Hamstrings": 0.35
+    },
+    "mistakesCount": 2,
+    "note": "45度腿推機"
+  },
+  {
+    "id": "21aa614e-4452-4408-9dc6-76e87677e235",
+    "name": "器械插梢靠胸捲腹",
+    "category": "其他",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "machine-crunch",
+    "clipName": "Machine Crunch",
+    "muscleShares": {
+      "Core": 1.0,
+      "Obliques": 0.3
+    },
+    "mistakesCount": 3,
+    "note": "器械捲腹（共用）"
+  },
+  {
+    "id": "2304cb66-65a9-4ebf-9045-742151c335cd",
+    "name": "器械插梢捲腹",
+    "category": "其他",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "machine-crunch",
+    "clipName": "Machine Crunch",
+    "muscleShares": {
+      "Core": 1.0,
+      "Obliques": 0.3
+    },
+    "mistakesCount": 3,
+    "note": "器械捲腹（共用）"
+  },
+  {
+    "id": "2a8654f5-ba36-4c1a-8e93-2e203c23faa9",
+    "name": "器械槓片反握平拉",
+    "category": "背部",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "machine-underhand-row",
+    "clipName": "Machine Underhand Row",
+    "muscleShares": {
+      "Lats": 1.0,
+      "Upper Back": 0.9,
+      "Biceps": 0.8,
+      "Rear Delts": 0.5
+    },
+    "mistakesCount": 3,
+    "note": "器械反握划船"
+  },
+  {
+    "id": "2d3baff4-4836-41bc-ab61-40315a723e1e",
+    "name": "反握器械高位下拉",
+    "category": "背部",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "machine-pulldown",
+    "clipName": "Machine Pulldown",
+    "muscleShares": {
+      "Lats": 1.0,
+      "Upper Back": 0.7,
+      "Biceps": 0.6,
+      "Rear Delts": 0.4,
+      "Forearms": 0.4,
+      "Traps": 0.3
+    },
+    "mistakesCount": 3,
+    "note": "器械高位下拉（與分動式共用）"
+  },
+  {
+    "id": "3412bf40-d84c-4f9b-8edb-6d3af19dd954",
+    "name": "器械剪刀窄握",
+    "category": "背部",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "hammer-strength-iso-lateral-row",
+    "clipName": "Hammer Strength Iso-Lateral Row",
+    "muscleShares": {
+      "Upper Back": 1.0,
+      "Lats": 0.9,
+      "Rear Delts": 0.6,
+      "Biceps": 0.6,
+      "Traps": 0.5,
+      "Lower Back": 0.4
+    },
+    "mistakesCount": 3,
+    "note": "分動式器械划船（窄握共用）"
+  },
+  {
+    "id": "3ecdb688-3273-4bd2-bca5-541c8a11fca6",
+    "name": "史密斯臥推",
+    "category": "胸部",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "smith-machine-bench-press",
+    "clipName": "Smith Machine Bench Press",
+    "muscleShares": {
+      "Chest": 1.0,
+      "Front Delts": 0.6,
+      "Triceps": 0.6
+    },
+    "mistakesCount": 3,
+    "note": "史密斯平胸推"
+  },
+  {
+    "id": "4126ae21-194c-454c-8c40-aed7a31f57fc",
+    "name": "器械二頭彎舉",
+    "category": "手臂",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "machine-preacher-curl",
+    "clipName": "Machine Preacher Curl",
+    "muscleShares": {
+      "Biceps": 1.0,
+      "Forearms": 0.5
+    },
+    "mistakesCount": 3,
+    "note": "器械牧師凳二頭彎舉"
+  },
+  {
+    "id": "4498108c-7ff4-48c7-be29-5d113bb579cc",
+    "name": "腿部內收",
+    "category": "腿部",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "machine-hip-adduction",
+    "clipName": "Machine Hip Adduction",
+    "muscleShares": {
+      "Adductors": 1.0
+    },
+    "mistakesCount": 3,
+    "note": "坐姿大腿內收機"
+  },
+  {
+    "id": "47264653-ee5e-4850-82d3-26649ef8d189",
+    "name": "器械核心抗旋轉",
+    "category": "其他",
+    "mode": "DURATION",
+    "hasPhoto": false,
+    "clipId": "cable-pallof-press",
+    "clipName": "Cable Pallof Press",
+    "muscleShares": {
+      "Obliques": 1.0,
+      "Core": 0.9,
+      "Front Delts": 0.3
+    },
+    "mistakesCount": 3,
+    "note": "滑輪 Pallof Press 抗旋轉"
+  },
+  {
+    "id": "4d4cbec5-64c8-49e7-9b3b-bc6f115ea81a",
+    "name": "槓鈴相撲硬舉",
+    "category": "腿部",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "sumo-deadlift",
+    "clipName": "Sumo Deadlift",
+    "muscleShares": {
+      "Glutes": 1.0,
+      "Adductors": 0.9,
+      "Quads": 0.8,
+      "Hamstrings": 0.6,
+      "Lower Back": 0.55,
+      "Forearms": 0.4
+    },
+    "mistakesCount": 3,
+    "note": "相撲硬舉"
+  },
+  {
+    "id": "5994e6b0-bf8e-433a-9c35-d62d7f2eb673",
+    "name": "啞鈴垂式彎舉",
+    "category": "手臂",
+    "mode": "REPS",
+    "hasPhoto": false,
+    "clipId": "dumbbell-hammer-curl",
+    "clipName": "Dumbbell Hammer Curl",
+    "muscleShares": {
+      "Biceps": 0.9,
+      "Forearms": 0.8
+    },
+    "mistakesCount": 3,
+    "note": "啞鈴垂式彎舉"
+  },
+  {
+    "id": "5cf1a8d0-2260-412f-b128-b1f064474e9b",
+    "name": "繩索側平舉（龍門架）",
+    "category": "肩膀",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "cable-low-single-arm-lateral-raise",
+    "clipName": "Cable Low Single Arm Lateral Raise",
+    "muscleShares": {
+      "Side Delts": 1.0,
+      "Front Delts": 0.4,
+      "Traps": 0.4
+    },
+    "mistakesCount": 3,
+    "note": "低位繩索單手側平舉"
+  },
+  {
+    "id": "63c882a9-40fd-4f99-8450-a093c319a29e",
+    "name": "插梢坐姿腿彎舉",
+    "category": "腿部",
+    "mode": "REPS",
+    "hasPhoto": false,
+    "clipId": "seated-leg-curl",
+    "clipName": "Seated Leg Curl",
+    "muscleShares": {
+      "Hamstrings": 1.0,
+      "Calves": 0.3
+    },
+    "mistakesCount": 3,
+    "note": "坐姿腿彎舉機"
+  },
+  {
+    "id": "6b1b9ccd-e8be-464f-8b53-0ae9f57c879a",
+    "name": "輔助引體向上",
+    "category": "腿部",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "machine-assisted-pull-up",
+    "clipName": "Machine Assisted Pull Up",
+    "muscleShares": {
+      "Lats": 1.0,
+      "Upper Back": 0.8,
+      "Biceps": 0.7,
+      "Rear Delts": 0.4,
+      "Forearms": 0.5,
+      "Traps": 0.3
+    },
+    "mistakesCount": 3,
+    "note": "輔助引體機（原分類在腿部，建議可調回背部）"
+  },
+  {
+    "id": "72f4b973-b183-4920-b15c-b06491d1139e",
+    "name": "槓鈴坐姿肩推",
+    "category": "肩膀",
+    "mode": "REPS",
+    "hasPhoto": false,
+    "clipId": "seated-barbell-military-press",
+    "clipName": "Seated Barbell Military Press",
+    "muscleShares": {
+      "Front Delts": 1.0,
+      "Side Delts": 0.7,
+      "Triceps": 0.7,
+      "Traps": 0.3
+    },
+    "mistakesCount": 3,
+    "note": "坐姿槓鈴肩推"
+  },
+  {
+    "id": "749192fd-5168-44a8-ad3a-eb77dc7bc948",
+    "name": "分動式器械下拉",
+    "category": "背部",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "lever-lateral-wide-pulldown",
+    "clipName": "Lever Lateral Wide Pulldown",
+    "muscleShares": {
+      "Lats": 1.0,
+      "Upper Back": 0.9,
+      "Rear Delts": 0.5,
+      "Biceps": 0.5
+    },
+    "mistakesCount": 3,
+    "note": "分動式寬握下拉"
+  },
+  {
+    "id": "768327de-2c36-498d-a726-5a13efcd9dbf",
+    "name": "器械臥推",
+    "category": "胸部",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "machine-chest-press",
+    "clipName": "Machine Chest Press",
+    "muscleShares": {
+      "Chest": 1.0,
+      "Front Delts": 0.6,
+      "Triceps": 0.6
+    },
+    "mistakesCount": 3,
+    "note": "器械坐姿胸推"
+  },
+  {
+    "id": "79a9918d-3696-43ca-a42b-a91e15a523e2",
+    "name": "插梢髖外展",
+    "category": "腿部",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "machine-hip-abduction",
+    "clipName": "Machine Hip Abduction",
+    "muscleShares": {
+      "Abductors": 1.0,
+      "Glutes": 0.8
+    },
+    "mistakesCount": 3,
+    "note": "坐姿髖外展機"
+  },
+  {
+    "id": "7ae223f5-1e0a-48e5-b8a3-520ccc8d2773",
+    "name": "器械臀後踢",
+    "category": "腿部",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "glute-kickback-machine",
+    "clipName": "Glute Kickback Machine",
+    "muscleShares": {
+      "Glutes": 1.0,
+      "Hamstrings": 0.6
+    },
+    "mistakesCount": 3,
+    "note": "器械臀後踢"
+  },
+  {
+    "id": "7e3186e2-6469-4f16-bfff-df921251ec71",
+    "name": "器械寬握划船",
+    "category": "背部",
+    "mode": "REPS",
+    "hasPhoto": false,
+    "clipId": "hammer-strength-high-row",
+    "clipName": "Hammer Strength High Row",
+    "muscleShares": {
+      "Lats": 1.0,
+      "Upper Back": 0.9,
+      "Rear Delts": 0.6,
+      "Biceps": 0.6
+    },
+    "mistakesCount": 3,
+    "note": "器械寬握高拉划船"
+  },
+  {
+    "id": "7ed3b1d3-2e11-48eb-b87a-429125159cfb",
+    "name": "W槓二頭彎舉",
+    "category": "手臂",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "ez-bar-preacher-curl",
+    "clipName": "EZ Bar Preacher Curl",
+    "muscleShares": {
+      "Biceps": 1.0,
+      "Forearms": 0.5
+    },
+    "mistakesCount": 3,
+    "note": "W槓二頭彎舉"
+  },
+  {
+    "id": "7f488e6f-4707-4c4e-9f72-c8e708503eca",
+    "name": "單手三頭下壓（龍門架）",
+    "category": "手臂",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "cable-single-arm-rope-pushdown",
+    "clipName": "Cable Single Arm Rope Pushdown",
+    "muscleShares": {
+      "Triceps": 1.0,
+      "Forearms": 0.25
+    },
+    "mistakesCount": 3,
+    "note": "單手繩索三頭下壓"
+  },
+  {
+    "id": "8307d874-5a87-4323-ab4d-2565e785be19",
+    "name": "器械夾胸",
+    "category": "胸部",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "machine-pec-fly",
+    "clipName": "Machine Pec Fly",
+    "muscleShares": {
+      "Chest": 1.0,
+      "Front Delts": 0.5
+    },
+    "mistakesCount": 3,
+    "note": "蝴蝶機夾胸"
+  },
+  {
+    "id": "86b3c585-b358-4a27-b052-2545aed1f194",
+    "name": "臀部外展",
+    "category": "腿部",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "machine-hip-abduction",
+    "clipName": "Machine Hip Abduction",
+    "muscleShares": {
+      "Abductors": 1.0,
+      "Glutes": 0.8
+    },
+    "mistakesCount": 3,
+    "note": "與「插梢髖外展」共用"
+  },
+  {
+    "id": "8cc9476d-2586-4d46-8e8e-153761b353af",
+    "name": "槓片器械上胸推",
+    "category": "胸部",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "incline-machine-chest-press",
+    "clipName": "Incline Machine Chest Press",
+    "muscleShares": {
+      "Chest": 0.9,
+      "Front Delts": 0.8,
+      "Triceps": 0.6
+    },
+    "mistakesCount": 3,
+    "note": "與「器械上斜胸推」共用 3D 模型"
+  },
+  {
+    "id": "9140c156-de9e-4d03-a74c-261c17d5a341",
+    "name": "坐姿提踵",
+    "category": "腿部",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "machine-seated-calf-raise",
+    "clipName": "Machine Seated Calf Raise",
+    "muscleShares": {
+      "Calves": 1.0
+    },
+    "mistakesCount": 3,
+    "note": "坐姿提踵機"
+  },
+  {
+    "id": "99d47a53-c3b6-40d6-a316-5386c8fedb29",
+    "name": "槓片器械保加利亞",
+    "category": "腿部",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "smith-machine-bulgarian-split-squat",
+    "clipName": "Smith Machine Bulgarian Split Squat",
+    "muscleShares": {
+      "Quads": 1.0,
+      "Glutes": 0.9,
+      "Hamstrings": 0.45,
+      "Adductors": 0.4,
+      "Calves": 0.3
+    },
+    "mistakesCount": 3,
+    "note": "器械/史密斯保加利亞蹲"
+  },
+  {
+    "id": "9acf0255-06d4-4e04-b80b-1b75fa86fe5c",
+    "name": "外旋反向飛鳥",
+    "category": "肩膀",
+    "mode": "REPS",
+    "hasPhoto": false,
+    "clipId": "cable-external-rotation",
+    "clipName": "Cable External Rotation",
+    "muscleShares": {
+      "Rear Delts": 1.0,
+      "Upper Back": 0.5
+    },
+    "mistakesCount": 3,
+    "note": "繩索肩外旋"
+  },
+  {
+    "id": "9adcf24c-20c2-4d67-b605-33f75f46cb08",
+    "name": "繩索垂式彎舉",
+    "category": "手臂",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "cable-rope-hammer-curl",
+    "clipName": "Cable Rope Hammer Curl",
+    "muscleShares": {
+      "Biceps": 0.9,
+      "Forearms": 0.8
+    },
+    "mistakesCount": 3,
+    "note": "繩索垂式彎舉"
+  },
+  {
+    "id": "a08e997a-8de3-4717-97d0-2f91e013f1df",
+    "name": "臥式動態腿推機",
+    "category": "腿部",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "machine-horizontal-leg-press",
+    "clipName": "Machine Horizontal Leg Press",
+    "muscleShares": {
+      "Quads": 1.0,
+      "Glutes": 0.75,
+      "Adductors": 0.4,
+      "Hamstrings": 0.3
+    },
+    "mistakesCount": 2,
+    "note": "水平臥式腿推機"
+  },
+  {
+    "id": "a1",
+    "name": "二頭彎舉",
+    "category": "手臂",
+    "mode": "REPS",
+    "hasPhoto": false,
+    "clipId": "dumbbell-curl",
+    "clipName": "Dumbbell Curl",
+    "muscleShares": {
+      "Biceps": 1.0,
+      "Forearms": 0.5
+    },
+    "mistakesCount": 3,
+    "note": "啞鈴二頭彎舉"
+  },
+  {
+    "id": "a2",
+    "name": "三頭過頭屈伸",
+    "category": "手臂",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "dumbbell-seated-overhead-tricep-extension",
+    "clipName": "Dumbbell Seated Overhead Tricep Extension",
+    "muscleShares": {
+      "Triceps": 1.0
+    },
+    "mistakesCount": 3,
+    "note": "坐姿啞鈴過頭三頭伸展"
+  },
+  {
+    "id": "a3",
+    "name": "三頭下壓",
+    "category": "手臂",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "cable-rope-pushdown",
+    "clipName": "Cable Rope Pushdown",
+    "muscleShares": {
+      "Triceps": 1.0,
+      "Forearms": 0.25
+    },
+    "mistakesCount": 3,
+    "note": "繩索三頭下壓"
+  },
+  {
+    "id": "a3de443f-0c32-4707-a7c9-fcbf34251d36",
+    "name": "三頭下壓（龍門架）",
+    "category": "手臂",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "cable-bar-pushdown",
+    "clipName": "Cable Bar Pushdown",
+    "muscleShares": {
+      "Triceps": 1.0,
+      "Forearms": 0.25
+    },
+    "mistakesCount": 3,
+    "note": "直桿/龍門架三頭下壓"
+  },
+  {
+    "id": "a6fa780c-c869-402c-8147-5f18bdea580d",
+    "name": "站姿提踵",
+    "category": "腿部",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "standing-calf-raise-machine",
+    "clipName": "Standing Calf Raise (Machine)",
+    "muscleShares": {
+      "Calves": 1.0
+    },
+    "mistakesCount": 3,
+    "note": "站姿提踵機"
+  },
+  {
+    "id": "b1",
+    "name": "單手划船",
+    "category": "背部",
+    "mode": "REPS",
+    "hasPhoto": false,
+    "clipId": "cable-seated-single-arm-row",
+    "clipName": "Cable Seated Single Arm Row",
+    "muscleShares": {
+      "Upper Back": 1.0,
+      "Lats": 0.9,
+      "Rear Delts": 0.6,
+      "Biceps": 0.6,
+      "Traps": 0.5,
+      "Lower Back": 0.4
+    },
+    "mistakesCount": 3,
+    "note": "單手坐姿划船"
+  },
+  {
+    "id": "b10",
+    "name": "俯身划船",
+    "category": "背部",
+    "mode": "REPS",
+    "hasPhoto": false,
+    "clipId": "barbell-bent-over-row",
+    "clipName": "Barbell Bent Over Row",
+    "muscleShares": {
+      "Upper Back": 1.0,
+      "Lats": 0.9,
+      "Rear Delts": 0.6,
+      "Biceps": 0.6,
+      "Traps": 0.5,
+      "Lower Back": 0.4
+    },
+    "mistakesCount": 3,
+    "note": "槓鈴俯身划船"
+  },
+  {
+    "id": "b11",
+    "name": "器械高位下拉",
+    "category": "背部",
+    "mode": "REPS",
+    "hasPhoto": false,
+    "clipId": "machine-pulldown",
+    "clipName": "Machine Pulldown",
+    "muscleShares": {
+      "Lats": 1.0,
+      "Upper Back": 0.7,
+      "Biceps": 0.6,
+      "Rear Delts": 0.4,
+      "Forearms": 0.4,
+      "Traps": 0.3
+    },
+    "mistakesCount": 3,
+    "note": "器械高位下拉"
+  },
+  {
+    "id": "b12",
+    "name": "器械低位上拉",
+    "category": "背部",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "hammer-strength-iso-lateral-row",
+    "clipName": "Hammer Strength Iso-Lateral Row",
+    "muscleShares": {
+      "Upper Back": 1.0,
+      "Lats": 0.9,
+      "Rear Delts": 0.6,
+      "Biceps": 0.6,
+      "Traps": 0.5,
+      "Lower Back": 0.4
+    },
+    "mistakesCount": 3,
+    "note": "低位分動式划船"
+  },
+  {
+    "id": "b12fbcdd-c0c0-44ca-ae4b-446a6c68444c",
+    "name": "插梢臥姿腿部彎舉",
+    "category": "腿部",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "lying-leg-curl",
+    "clipName": "Lying Leg Curl",
+    "muscleShares": {
+      "Hamstrings": 1.0,
+      "Calves": 0.35,
+      "Glutes": 0.3
+    },
+    "mistakesCount": 3,
+    "note": "俯臥腿彎舉機"
+  },
+  {
+    "id": "b2",
+    "name": "窄握划船",
+    "category": "背部",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "machine-seated-cable-row",
+    "clipName": "Machine Seated Cable Row",
+    "muscleShares": {
+      "Upper Back": 1.0,
+      "Lats": 0.9,
+      "Rear Delts": 0.6,
+      "Biceps": 0.6,
+      "Traps": 0.5,
+      "Lower Back": 0.4
+    },
+    "mistakesCount": 3,
+    "note": "坐姿窄握滑輪划船"
+  },
+  {
+    "id": "b3",
+    "name": "寬握划船",
+    "category": "背部",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "wide-grip-seated-cable-row",
+    "clipName": "Wide-Grip Seated Cable Row",
+    "muscleShares": {
+      "Upper Back": 1.0,
+      "Rear Delts": 0.8,
+      "Lats": 0.8,
+      "Biceps": 0.5,
+      "Traps": 0.5
+    },
+    "mistakesCount": 3,
+    "note": "坐姿寬握滑輪划船"
+  },
+  {
+    "id": "b4",
+    "name": "寬握下拉",
+    "category": "背部",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "wide-grip-lat-pulldown",
+    "clipName": "Wide-Grip Lat Pulldown",
+    "muscleShares": {
+      "Lats": 1.0,
+      "Upper Back": 0.9,
+      "Rear Delts": 0.5,
+      "Biceps": 0.5,
+      "Traps": 0.3
+    },
+    "mistakesCount": 3,
+    "note": "寬握滑輪下拉"
+  },
+  {
+    "id": "b5",
+    "name": "窄握下拉",
+    "category": "背部",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "narrow-pulldown",
+    "clipName": "Narrow Pulldown",
+    "muscleShares": {
+      "Lats": 1.0,
+      "Biceps": 0.8,
+      "Upper Back": 0.7,
+      "Forearms": 0.4
+    },
+    "mistakesCount": 3,
+    "note": "窄握滑輪下拉"
+  },
+  {
+    "id": "b6",
+    "name": "引體向上",
+    "category": "背部",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "pull-ups",
+    "clipName": "Pull Ups",
+    "muscleShares": {
+      "Lats": 1.0,
+      "Upper Back": 0.8,
+      "Biceps": 0.7,
+      "Rear Delts": 0.4,
+      "Forearms": 0.5,
+      "Traps": 0.3
+    },
+    "mistakesCount": 3,
+    "note": "徒手引體向上"
+  },
+  {
+    "id": "b7",
+    "name": "槓鈴划船",
+    "category": "背部",
+    "mode": "REPS",
+    "hasPhoto": false,
+    "clipId": "barbell-bent-over-row-overhand",
+    "clipName": "Barbell Bent Over Row - Overhand",
+    "muscleShares": {
+      "Upper Back": 1.0,
+      "Rear Delts": 0.8,
+      "Lats": 0.8,
+      "Biceps": 0.5,
+      "Traps": 0.6,
+      "Lower Back": 0.4
+    },
+    "mistakesCount": 3,
+    "note": "槓鈴正握划船"
+  },
+  {
+    "id": "b8",
+    "name": "直臂下壓",
+    "category": "背部",
+    "mode": "REPS",
+    "hasPhoto": false,
+    "clipId": "straight-arm-lat-pulldown",
+    "clipName": "Straight-Arm Lat Pulldown",
+    "muscleShares": {
+      "Lats": 1.0,
+      "Triceps": 0.4,
+      "Chest": 0.3,
+      "Rear Delts": 0.3,
+      "Core": 0.3
+    },
+    "mistakesCount": 3,
+    "note": "直臂滑輪下壓"
+  },
+  {
+    "id": "b9",
+    "name": "繩索單手下拉",
+    "category": "背部",
+    "mode": "REPS",
+    "hasPhoto": false,
+    "clipId": "single-arm-lat-pulldown",
+    "clipName": "Single-Arm Lat Pulldown",
+    "muscleShares": {
+      "Lats": 1.0,
+      "Upper Back": 0.7,
+      "Biceps": 0.6,
+      "Core": 0.3
+    },
+    "mistakesCount": 3,
+    "note": "單手滑輪下拉"
+  },
+  {
+    "id": "c1",
+    "name": "臥推",
+    "category": "胸部",
+    "mode": "REPS",
+    "hasPhoto": false,
+    "clipId": "barbell-bench-press",
+    "clipName": "Barbell Bench Press",
+    "muscleShares": {
+      "Chest": 1.0,
+      "Front Delts": 0.6,
+      "Triceps": 0.6
+    },
+    "mistakesCount": 3,
+    "note": "標準槓鈴臥推"
+  },
+  {
+    "id": "c2",
+    "name": "上斜胸推",
+    "category": "胸部",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "dumbbell-incline-bench-press",
+    "clipName": "Dumbbell Incline Bench Press",
+    "muscleShares": {
+      "Chest": 0.9,
+      "Front Delts": 0.8,
+      "Triceps": 0.6
+    },
+    "mistakesCount": 2,
+    "note": "啞鈴上斜胸推"
+  },
+  {
+    "id": "c2e2b713-ab37-434b-9169-84c822d91bcc",
+    "name": "史密斯上斜胸推",
+    "category": "胸部",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "smith-machine-incline-bench-press",
+    "clipName": "Smith Machine Incline Bench Press",
+    "muscleShares": {
+      "Chest": 0.9,
+      "Front Delts": 0.8,
+      "Triceps": 0.6
+    },
+    "mistakesCount": 2,
+    "note": "史密斯上斜臥推"
+  },
+  {
+    "id": "c3",
+    "name": "平胸推",
+    "category": "胸部",
+    "mode": "REPS",
+    "hasPhoto": false,
+    "clipId": "dumbbell-bench-press",
+    "clipName": "Dumbbell Bench Press",
+    "muscleShares": {
+      "Chest": 1.0,
+      "Front Delts": 0.6,
+      "Triceps": 0.6
+    },
+    "mistakesCount": 3,
+    "note": "啞鈴平胸推"
+  },
+  {
+    "id": "c4",
+    "name": "下斜胸推",
+    "category": "胸部",
+    "mode": "REPS",
+    "hasPhoto": false,
+    "clipId": "decline-barbell-bench-press",
+    "clipName": "Decline Barbell Bench Press",
+    "muscleShares": {
+      "Chest": 1.0,
+      "Triceps": 0.6,
+      "Front Delts": 0.4
+    },
+    "mistakesCount": 2,
+    "note": "槓鈴下斜臥推"
+  },
+  {
+    "id": "c5",
+    "name": "夾胸",
+    "category": "胸部",
+    "mode": "REPS",
+    "hasPhoto": false,
+    "clipId": "cable-pec-fly",
+    "clipName": "Cable Pec Fly",
+    "muscleShares": {
+      "Chest": 1.0,
+      "Front Delts": 0.5
+    },
+    "mistakesCount": 3,
+    "note": "滑輪繩索夾胸"
+  },
+  {
+    "id": "c6",
+    "name": "雙槓撐體",
+    "category": "胸部",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "parallel-bar-dips",
+    "clipName": "Parallel Bar Dips",
+    "muscleShares": {
+      "Chest": 1.0,
+      "Triceps": 0.9,
+      "Front Delts": 0.6
+    },
+    "mistakesCount": 3,
+    "note": "雙槓撐體"
+  },
+  {
+    "id": "c807ed46-f45f-44d8-b65f-19f2b99a6af7",
+    "name": "插梢坐姿腿屈伸",
+    "category": "腿部",
+    "mode": "REPS",
+    "hasPhoto": false,
+    "clipId": "machine-leg-extension",
+    "clipName": "Machine Leg Extension",
+    "muscleShares": {
+      "Quads": 1.0
+    },
+    "mistakesCount": 3,
+    "note": "插梢腿伸屈機"
+  },
+  {
+    "id": "d6c4d74f-0029-4ccb-92ab-349c303dc679",
+    "name": "繩索反向飛鳥（龍門架）",
+    "category": "肩膀",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "cable-crossover-rear-delt-fly",
+    "clipName": "Cable Crossover Rear Delt Fly",
+    "muscleShares": {
+      "Rear Delts": 1.0,
+      "Upper Back": 0.7,
+      "Traps": 0.4,
+      "Side Delts": 0.4
+    },
+    "mistakesCount": 3,
+    "note": "龍門架交叉反向飛鳥"
+  },
+  {
+    "id": "d6cfcfc6-a46c-45f0-afb4-a1b187d67fad",
+    "name": "槓片坐姿腿屈伸",
+    "category": "腿部",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "machine-plate-loaded-leg-extension",
+    "clipName": "Machine Plate Loaded Leg Extension",
+    "muscleShares": {
+      "Quads": 1.0
+    },
+    "mistakesCount": 3,
+    "note": "槓片式腿伸屈機"
+  },
+  {
+    "id": "de3add30-9586-453e-bead-82ec4841d78f",
+    "name": "器械插梢腿彎舉",
+    "category": "腿部",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "seated-leg-curl",
+    "clipName": "Seated Leg Curl",
+    "muscleShares": {
+      "Hamstrings": 1.0,
+      "Calves": 0.3
+    },
+    "mistakesCount": 3,
+    "note": "與「插梢坐姿腿彎舉」共用"
+  },
+  {
+    "id": "df4598a9-2d5f-4486-8ceb-e59fddb122d7",
+    "name": "單手三頭下壓",
+    "category": "手臂",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "cable-single-arm-rope-pushdown",
+    "clipName": "Cable Single Arm Rope Pushdown",
+    "muscleShares": {
+      "Triceps": 1.0,
+      "Forearms": 0.25
+    },
+    "mistakesCount": 3,
+    "note": "與「單手三頭下壓（龍門架）」共用"
+  },
+  {
+    "id": "e1a4c1d0-9d49-43dd-b058-c7eb5ccbce22",
+    "name": "俯身腿部彎舉",
+    "category": "腿部",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "lying-leg-curl",
+    "clipName": "Lying Leg Curl",
+    "muscleShares": {
+      "Hamstrings": 1.0,
+      "Calves": 0.35,
+      "Glutes": 0.3
+    },
+    "mistakesCount": 3,
+    "note": "與「插梢臥姿腿部彎舉」共用"
+  },
+  {
+    "id": "e86d5962-897a-430a-b27f-598629073a6c",
+    "name": "小臂後舉",
+    "category": "手臂",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "dumbbell-wrist-extension",
+    "clipName": "Dumbbell Wrist Extension",
+    "muscleShares": {
+      "Forearms": 1.0
+    },
+    "mistakesCount": 3,
+    "note": "啞鈴腕伸展（前臂伸肌）"
+  },
+  {
+    "id": "e9f33069-2bcb-4297-a9a6-062161702201",
+    "name": "插梢腿推機",
+    "category": "腿部",
+    "mode": "REPS",
+    "hasPhoto": false,
+    "clipId": "machine-horizontal-leg-press",
+    "clipName": "Machine Horizontal Leg Press",
+    "muscleShares": {
+      "Quads": 1.0,
+      "Glutes": 0.75,
+      "Adductors": 0.4,
+      "Hamstrings": 0.3
+    },
+    "mistakesCount": 2,
+    "note": "與「臥式動態腿推機」共用"
+  },
+  {
+    "id": "eb219012-3717-4963-9ae3-6c80ace871b5",
+    "name": "器械槓片捲腹",
+    "category": "其他",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "machine-crunch",
+    "clipName": "Machine Crunch",
+    "muscleShares": {
+      "Core": 1.0,
+      "Obliques": 0.3
+    },
+    "mistakesCount": 3,
+    "note": "器械捲腹（共用）"
+  },
+  {
+    "id": "eb722270-f6e0-49fc-a34d-6a9569e3dc8b",
+    "name": "器械剪刀寬握",
+    "category": "背部",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "hammer-strength-high-row",
+    "clipName": "Hammer Strength High Row",
+    "muscleShares": {
+      "Lats": 1.0,
+      "Upper Back": 0.9,
+      "Rear Delts": 0.6,
+      "Biceps": 0.6
+    },
+    "mistakesCount": 3,
+    "note": "與「器械寬握划船」共用"
+  },
+  {
+    "id": "efef794b-80b1-4f72-9aed-35b52662324b",
+    "name": "羅馬椅側身等長",
+    "category": "其他",
+    "mode": "DURATION",
+    "hasPhoto": false,
+    "clipId": "roman-chair-45-degree-side-bend",
+    "clipName": "Roman Chair 45 Degree Side Bend",
+    "muscleShares": {
+      "Obliques": 1.0,
+      "Core": 0.6,
+      "Lower Back": 0.4
+    },
+    "mistakesCount": 2,
+    "note": "45度羅馬椅側屈（等長共用）"
+  },
+  {
+    "id": "f0e8b3f2-f9f7-4821-81ae-f3445c05b936",
+    "name": "坐姿插梢撐體",
+    "category": "胸部",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "machine-dips",
+    "clipName": "Machine Dips",
+    "muscleShares": {
+      "Triceps": 1.0,
+      "Chest": 0.7,
+      "Front Delts": 0.5
+    },
+    "mistakesCount": 3,
+    "note": "坐姿器械撐體"
+  },
+  {
+    "id": "f4cf50c0-6e15-4083-a3a5-f200755ffc13",
+    "name": "槓鈴保加利亞蹲",
+    "category": "腿部",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "barbell-bulgarian-split-squat",
+    "clipName": "Barbell Bulgarian Split Squat",
+    "muscleShares": {
+      "Quads": 1.0,
+      "Glutes": 0.9,
+      "Hamstrings": 0.45,
+      "Adductors": 0.4,
+      "Calves": 0.3
+    },
+    "mistakesCount": 3,
+    "note": "槓鈴保加利亞分腿蹲"
+  },
+  {
+    "id": "fe8105ee-cb04-4b24-b425-7c5fb98257eb",
+    "name": "剪刀寬握插梢",
+    "category": "背部",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "hammer-strength-high-row",
+    "clipName": "Hammer Strength High Row",
+    "muscleShares": {
+      "Lats": 1.0,
+      "Upper Back": 0.9,
+      "Rear Delts": 0.6,
+      "Biceps": 0.6
+    },
+    "mistakesCount": 3,
+    "note": "與「器械寬握划船」共用"
+  },
+  {
+    "id": "l1",
+    "name": "保加利亞分腿蹲",
+    "category": "腿部",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "dumbbell-bulgarian-split-squat",
+    "clipName": "Dumbbell Bulgarian Split Squat",
+    "muscleShares": {
+      "Quads": 1.0,
+      "Glutes": 0.9,
+      "Hamstrings": 0.45,
+      "Adductors": 0.4,
+      "Calves": 0.3,
+      "Forearms": 0.3
+    },
+    "mistakesCount": 3,
+    "note": "啞鈴保加利亞分腿蹲"
+  },
+  {
+    "id": "l2",
+    "name": "坐姿腿彎舉",
+    "category": "腿部",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "seated-leg-curl",
+    "clipName": "Seated Leg Curl",
+    "muscleShares": {
+      "Hamstrings": 1.0,
+      "Calves": 0.3
+    },
+    "mistakesCount": 3,
+    "note": "與「插梢坐姿腿彎舉」共用"
+  },
+  {
+    "id": "l3",
+    "name": "深蹲",
+    "category": "腿部",
+    "mode": "REPS",
+    "hasPhoto": false,
+    "clipId": "barbell-squat",
+    "clipName": "Barbell Squat",
+    "muscleShares": {
+      "Quads": 1.0,
+      "Glutes": 0.9,
+      "Adductors": 0.5,
+      "Lower Back": 0.4,
+      "Hamstrings": 0.35
+    },
+    "mistakesCount": 3,
+    "note": "槓鈴背蹲舉"
+  },
+  {
+    "id": "l4",
+    "name": "傳統硬舉",
+    "category": "腿部",
+    "mode": "REPS",
+    "hasPhoto": false,
+    "clipId": "barbell-deadlift",
+    "clipName": "Barbell Deadlift",
+    "muscleShares": {
+      "Glutes": 1.0,
+      "Hamstrings": 0.9,
+      "Lower Back": 0.75,
+      "Quads": 0.6,
+      "Upper Back": 0.45,
+      "Traps": 0.4,
+      "Forearms": 0.4
+    },
+    "mistakesCount": 3,
+    "note": "傳統槓鈴硬舉"
+  },
+  {
+    "id": "l5",
+    "name": "單腳RDL",
+    "category": "腿部",
+    "mode": "REPS",
+    "hasPhoto": false,
+    "clipId": "single-leg-dumbbell-romanian-deadlift",
+    "clipName": "Single-Leg Dumbbell Romanian Deadlift",
+    "muscleShares": {
+      "Hamstrings": 1.0,
+      "Glutes": 0.9,
+      "Lower Back": 0.65,
+      "Adductors": 0.4,
+      "Forearms": 0.35,
+      "Upper Back": 0.3,
+      "Abductors": 0.4
+    },
+    "mistakesCount": 3,
+    "note": "單腳啞鈴羅馬尼亞硬舉"
+  },
+  {
+    "id": "l6",
+    "name": "坐姿腿屈伸",
+    "category": "腿部",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "machine-leg-extension",
+    "clipName": "Machine Leg Extension",
+    "muscleShares": {
+      "Quads": 1.0
+    },
+    "mistakesCount": 3,
+    "note": "與「插梢坐姿腿屈伸」共用"
+  },
+  {
+    "id": "l7",
+    "name": "腿推機",
+    "category": "腿部",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "machine-leg-press",
+    "clipName": "Machine Leg Press",
+    "muscleShares": {
+      "Quads": 1.0,
+      "Glutes": 0.8,
+      "Adductors": 0.4,
+      "Hamstrings": 0.35
+    },
+    "mistakesCount": 2,
+    "note": "與「大腿推蹬訓練機」共用"
+  },
+  {
+    "id": "l8",
+    "name": "羅馬椅挺身",
+    "category": "其他",
+    "mode": "REPS",
+    "hasPhoto": false,
+    "clipId": "machine-45-degree-back-extension",
+    "clipName": "Machine 45 Degree Back Extension",
+    "muscleShares": {
+      "Lower Back": 1.0,
+      "Glutes": 0.9,
+      "Hamstrings": 0.8
+    },
+    "mistakesCount": 3,
+    "note": "45度羅馬椅背伸展"
+  },
+  {
+    "id": "l9",
+    "name": "哈克深蹲",
+    "category": "腿部",
+    "mode": "REPS",
+    "hasPhoto": false,
+    "clipId": "machine-hack-squat",
+    "clipName": "Machine Hack Squat",
+    "muscleShares": {
+      "Quads": 1.0,
+      "Glutes": 0.75,
+      "Adductors": 0.35
+    },
+    "mistakesCount": 3,
+    "note": "哈克深蹲機"
+  },
+  {
+    "id": "o1",
+    "name": "主動懸吊",
+    "category": "其他",
+    "mode": "DURATION",
+    "hasPhoto": false,
+    "clipId": "dead-hang",
+    "clipName": "Dead Hang",
+    "muscleShares": {
+      "Forearms": 1.0,
+      "Lats": 0.4,
+      "Upper Back": 0.3
+    },
+    "mistakesCount": 2,
+    "note": "單槓懸吊"
+  },
+  {
+    "id": "o2",
+    "name": "羅馬椅等長",
+    "category": "其他",
+    "mode": "DURATION",
+    "hasPhoto": false,
+    "clipId": "machine-45-degree-back-extension",
+    "clipName": "Machine 45 Degree Back Extension",
+    "muscleShares": {
+      "Lower Back": 1.0,
+      "Glutes": 0.9,
+      "Hamstrings": 0.8
+    },
+    "mistakesCount": 3,
+    "note": "與「羅馬椅挺身」共用"
+  },
+  {
+    "id": "o3",
+    "name": "器械腹屈曲",
+    "category": "其他",
+    "mode": "REPS",
+    "hasPhoto": false,
+    "clipId": "machine-crunch",
+    "clipName": "Machine Crunch",
+    "muscleShares": {
+      "Core": 1.0,
+      "Obliques": 0.3
+    },
+    "mistakesCount": 3,
+    "note": "器械捲腹（共用）"
+  },
+  {
+    "id": "o4",
+    "name": "羅馬椅側屈",
+    "category": "其他",
+    "mode": "REPS",
+    "hasPhoto": false,
+    "clipId": "roman-chair-45-degree-side-bend",
+    "clipName": "Roman Chair 45 Degree Side Bend",
+    "muscleShares": {
+      "Obliques": 1.0,
+      "Core": 0.6,
+      "Lower Back": 0.4
+    },
+    "mistakesCount": 2,
+    "note": "45度羅馬椅側屈"
+  },
+  {
+    "id": "o5",
+    "name": "跑步機",
+    "category": "其他",
+    "mode": "DURATION",
+    "hasPhoto": false,
+    "clipId": "treadmill-run",
+    "clipName": "Treadmill Run",
+    "muscleShares": {
+      "Quads": 1.0,
+      "Hamstrings": 0.9,
+      "Glutes": 0.8,
+      "Calves": 0.9,
+      "Hip Flexors": 0.5
+    },
+    "mistakesCount": 3,
+    "note": "跑步機慢跑"
+  },
+  {
+    "id": "o6",
+    "name": "滑步機",
+    "category": "其他",
+    "mode": "DURATION",
+    "hasPhoto": false,
+    "clipId": "elliptical",
+    "clipName": "Elliptical",
+    "muscleShares": {
+      "Quads": 1.0,
+      "Glutes": 0.8,
+      "Hamstrings": 0.7,
+      "Calves": 0.6,
+      "Upper Back": 0.5,
+      "Chest": 0.4
+    },
+    "mistakesCount": 3,
+    "note": "橢圓滑步機"
+  },
+  {
+    "id": "o7",
+    "name": "登階機",
+    "category": "其他",
+    "mode": "DURATION",
+    "hasPhoto": false,
+    "clipId": "stair-climber",
+    "clipName": "Stair Climber",
+    "muscleShares": {
+      "Glutes": 1.0,
+      "Quads": 0.9,
+      "Hamstrings": 0.7,
+      "Calves": 0.8
+    },
+    "mistakesCount": 3,
+    "note": "登階機"
+  },
+  {
+    "id": "s1",
+    "name": "啞鈴側平舉",
+    "category": "肩膀",
+    "mode": "REPS",
+    "hasPhoto": false,
+    "clipId": "dumbbell-lateral-raise",
+    "clipName": "Dumbbell Lateral Raise",
+    "muscleShares": {
+      "Side Delts": 1.0,
+      "Front Delts": 0.4,
+      "Traps": 0.4
+    },
+    "mistakesCount": 3,
+    "note": "站姿啞鈴側平舉"
+  },
+  {
+    "id": "s2",
+    "name": "器械飛鳥",
+    "category": "肩膀",
+    "mode": "REPS",
+    "hasPhoto": false,
+    "clipId": "machine-lateral-raise",
+    "clipName": "Machine Lateral Raise",
+    "muscleShares": {
+      "Side Delts": 1.0,
+      "Front Delts": 0.3,
+      "Traps": 0.4
+    },
+    "mistakesCount": 3,
+    "note": "器械側平舉機"
+  },
+  {
+    "id": "s3",
+    "name": "繩索側平舉",
+    "category": "肩膀",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "cable-low-single-arm-lateral-raise",
+    "clipName": "Cable Low Single Arm Lateral Raise",
+    "muscleShares": {
+      "Side Delts": 1.0,
+      "Front Delts": 0.4,
+      "Traps": 0.4
+    },
+    "mistakesCount": 3,
+    "note": "與「繩索側平舉（龍門架）」共用"
+  },
+  {
+    "id": "s4",
+    "name": "肩推",
+    "category": "肩膀",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "dumbbell-seated-overhead-press",
+    "clipName": "Dumbbell Seated Overhead Press",
+    "muscleShares": {
+      "Front Delts": 1.0,
+      "Side Delts": 0.7,
+      "Triceps": 0.7,
+      "Traps": 0.3
+    },
+    "mistakesCount": 3,
+    "note": "坐姿啞鈴肩推"
+  },
+  {
+    "id": "s5",
+    "name": "器械肩推",
+    "category": "肩膀",
+    "mode": "REPS",
+    "hasPhoto": false,
+    "clipId": "selectorized-overhead-press-machine",
+    "clipName": "Selectorized Overhead Press Machine",
+    "muscleShares": {
+      "Front Delts": 1.0,
+      "Side Delts": 0.7,
+      "Triceps": 0.7,
+      "Traps": 0.3
+    },
+    "mistakesCount": 3,
+    "note": "插梢肩推機"
+  },
+  {
+    "id": "s6",
+    "name": "反向飛鳥",
+    "category": "肩膀",
+    "mode": "REPS",
+    "hasPhoto": true,
+    "clipId": "dumbbell-rear-delt-fly",
+    "clipName": "Dumbbell Rear Delt Fly",
+    "muscleShares": {
+      "Rear Delts": 1.0,
+      "Upper Back": 0.7,
+      "Traps": 0.4,
+      "Side Delts": 0.4
+    },
+    "mistakesCount": 3,
+    "note": "啞鈴反向飛鳥"
+  },
+  {
+    "id": "s7",
+    "name": "臉拉",
+    "category": "肩膀",
+    "mode": "REPS",
+    "hasPhoto": false,
+    "clipId": "cable-rope-face-pulls",
+    "clipName": "Cable Rope Face Pulls",
+    "muscleShares": {
+      "Rear Delts": 1.0,
+      "Upper Back": 0.8,
+      "Traps": 0.7,
+      "Biceps": 0.3
+    },
+    "mistakesCount": 3,
+    "note": "繩索臉拉"
+  }
+]
