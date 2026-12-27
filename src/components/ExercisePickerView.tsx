@@ -9,6 +9,7 @@ interface ExercisePickerViewProps {
   onStartExercise: (exerciseId: string) => void;
   onResumeTraining: () => void;
   onAddExercise: (cat: CategoryId) => void;
+  onEditExercise: (exercise: ExerciseV2) => void;
 }
 
 export const ExercisePickerView: React.FC<ExercisePickerViewProps> = ({
@@ -18,6 +19,7 @@ export const ExercisePickerView: React.FC<ExercisePickerViewProps> = ({
   onStartExercise,
   onResumeTraining,
   onAddExercise,
+  onEditExercise,
 }) => {
   const [activeCat, setActiveCat] = useState<CategoryId>('胸部');
   const [search, setSearch] = useState('');
@@ -65,7 +67,7 @@ export const ExercisePickerView: React.FC<ExercisePickerViewProps> = ({
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
         </button>
         <div className="page-title">選擇動作</div>
-        <button type="button" className="btn-flat is-butter" onClick={() => onAddExercise(activeCat)}>+ 新增</button>
+        <button type="button" className="btn-flat is-butter" id="btn-add-ex" onClick={() => onAddExercise(activeCat)}>+ 新增</button>
       </header>
 
       <div style={{ padding: '12px 16px' }}>
@@ -74,7 +76,7 @@ export const ExercisePickerView: React.FC<ExercisePickerViewProps> = ({
           className="field-input"
           value={search}
           onChange={e => setSearch(e.target.value)}
-          placeholder="搜尋動作或器材名稱..."
+          placeholder={`搜尋 ${exercises.filter(e => !e.deletedAt).length} 個動作或器材名稱...`}
         />
       </div>
 
@@ -130,6 +132,15 @@ export const ExercisePickerView: React.FC<ExercisePickerViewProps> = ({
                       {ex.muscles.map(m => `${m.label} ${m.share}`).join(' · ')}
                     </div>
                   </div>
+                </button>
+                <button
+                  type="button"
+                  className="btn-flat icon-only"
+                  style={{ minWidth: 38, minHeight: 38, width: 38, height: 38 }}
+                  aria-label={`編輯 ${ex.name}`}
+                  onClick={() => onEditExercise(ex)}
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z" /></svg>
                 </button>
               </div>
             ))}

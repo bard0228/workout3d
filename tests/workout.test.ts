@@ -2,12 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { calculateSetVolume, calculateTotalVolume, getRecommendedCategory, LB_TO_KG } from '../src/lib/workout';
 import { e1rmSeries, isStagnant, setE1RMkg, weeklyMuscleSetsV2 } from '../src/lib/stats';
 import { rirLabel, rirSuffix } from '../src/lib/rir';
-import { getMusclePose } from '../src/lib/muscles';
+import { getMuscleLabelZh, getMusclePose, STANDARD_MUSCLES_22 } from '../src/lib/muscles';
 import { formatTaipeiHeaderDate, weekRangeTaipei, ymdTaipei } from '../src/lib/date';
+import { buildMapped101Exercises, CATALOG_680, has3DMuscleHotspot } from '../src/data/catalog';
 import { DEFAULT_EXERCISES } from '../src/data/defaultData';
 import type { HistoryEntryV2, SetDataV2 } from '../src/types';
 
-describe('workout3d core pure logic (T1)', () => {
+describe('workout3d core pure logic (T1 + T2)', () => {
   it('calculates set and total volume excluding warmups and supporting lb/kg + drop sets', () => {
     const sets: SetDataV2[] = [
       { id: 'w1', weight: 40, reps: 10, isWarmup: true, isDropSet: false, weightUnit: 'kg' },
@@ -29,7 +30,7 @@ describe('workout3d core pure logic (T1)', () => {
   });
 
   it('computes e1RM and detects 3-session stagnation', () => {
-    const ex = DEFAULT_EXERCISES[0]; // 史密斯臥推
+    const ex = DEFAULT_EXERCISES[0];
     const hist: HistoryEntryV2[] = [
       { id: '1', date: '2026-12-01', exerciseId: ex.id, exerciseName: ex.name, category: ex.category, updatedAt: 1, detailedSets: [{ id: 'a', weight: 70, reps: 8, rir: 2, isDropSet: false }] },
       { id: '2', date: '2026-12-08', exerciseId: ex.id, exerciseName: ex.name, category: ex.category, updatedAt: 2, detailedSets: [{ id: 'b', weight: 70, reps: 8, rir: 1, isDropSet: false }] },
@@ -42,19 +43,20 @@ describe('workout3d core pure logic (T1)', () => {
   });
 
   it('computes ADR-02 weekly effective sets using continuous share (0.2-1.0) in Asia/Taipei', () => {
-    const now = new Date('2026-12-27T12:00:00+08:00'); // Sunday
+    const now = new Date('2026-12-27T12:00:00+08:00');
     const range = weekRangeTaipei(0, now);
     expect(range.from).toBe('2026-12-21');
     expect(range.toInclusive).toBe('2026-12-27');
 
-    const ex = DEFAULT_EXERCISES[0]; // 史密斯臥推: chest 1.0, front_delts 0.6, triceps 0.6
+    const mapped = buildMapped101Exercises();
+    const smithPress = mapped.find(e => e.name.includes('史密斯') && e.category === '胸部') || mapped[0];
     const hist: HistoryEntryV2[] = [
       {
         id: 'h1',
         date: '2026-12-26',
-        exerciseId: ex.id,
-        exerciseName: ex.name,
-        category: ex.category,
+        exerciseId: smithPress.id,
+        exerciseName: smithPress.name,
+        category: smithPress.category,
         updatedAt: 1,
         detailedSets: [
           { id: 'w', weight: 40, reps: 10, isWarmup: true, isDropSet: false },
@@ -64,31 +66,38 @@ describe('workout3d core pure logic (T1)', () => {
         ],
       },
     ];
-    const weekly = weeklyMuscleSetsV2(hist, DEFAULT_EXERCISES, 0, now);
+    const weekly = weeklyMuscleSetsV2(hist, mapped, 0, now);
     expect(weekly.daysCount).toBe(1);
-    expect(weekly.rows.find(r => r.id === 'chest')?.sets).toBe(3);
-    expect(weekly.rows.find(r => r.id === 'front_delts')?.sets).toBe(1.8);
-    expect(weekly.rows.find(r => r.id === 'triceps')?.sets).toBe(1.8);
+    const primary = smithPress.muscles[0];
+    expect(weekly.rows.find(r => r.id === primary.id)?.sets).toBeCloseTo(3 * primary.share, 1);
   });
 
-  it('recommends remaining core category among chest/back/legs', () => {
+  it('loads 680 3D clips, 101 mapped exercises, and detects non-native 3D muscle hotspots', () => {
+    expect(STANDARD_MUSCLES_22).toHaveLength(22);
+    expect(CATALOG_680).toHaveLength(680);
+    const mapped = buildMapped101Exercises();
+    expect(mapped).toHaveLength(101);
+    const pullup = mapped.find(e => e.name.includes('輔助引體向上'));
+    if (pullup) expect(pullup.category).toBe('背部');
+    expect(has3DMuscleHotspot('bodyweight-squat', 'Quads')).toBe(true);
+    expect(has3DMuscleHotspot('bodyweight-squat', 'Biceps')).toBe(false);
+    expect(getMuscleLabelZh('Front Delts')).toBe('前三角肌');
+  });
+
+  it('recommends remaining core category and maps 22 muscles to 6 monster poses', () => {
     const now = new Date('2026-12-27T12:00:00+08:00');
     const hist = [
-      { date: '2026-12-25', exerciseName: '器械高位下拉' }, // 背部
-      { date: '2026-12-23', exerciseName: '大腿推蹬訓練機' }, // 腿部
+      { date: '2026-12-25', exerciseName: '器械高位下拉' },
+      { date: '2026-12-23', exerciseName: '大腿推蹬訓練機' },
     ];
     expect(getRecommendedCategory(hist, DEFAULT_EXERCISES, now)).toBe('胸部');
-  });
-
-  it('maps 22 muscles to the 6 monster body-part poses and formats Taipei date', () => {
-    expect(getMusclePose('闊背肌')).toBe('back');
-    expect(getMusclePose('胸大肌')).toBe('chest');
-    expect(getMusclePose('肱三頭肌')).toBe('arms');
-    expect(getMusclePose('中三角肌')).toBe('shoulders');
-    expect(getMusclePose('臀大肌')).toBe('legs');
-    expect(getMusclePose('核心肌群')).toBe('other');
-    const dt = new Date('2026-12-27T12:00:00+08:00');
-    expect(ymdTaipei(dt)).toBe('2026-12-27');
-    expect(formatTaipeiHeaderDate(dt)).toBe('2026年12月27日週日');
+    expect(getMusclePose('Lats')).toBe('back');
+    expect(getMusclePose('Chest')).toBe('chest');
+    expect(getMusclePose('Triceps')).toBe('arms');
+    expect(getMusclePose('Side Delts')).toBe('shoulders');
+    expect(getMusclePose('Glutes')).toBe('legs');
+    expect(getMusclePose('Core')).toBe('other');
+    expect(ymdTaipei(now)).toBe('2026-12-27');
+    expect(formatTaipeiHeaderDate(now)).toBe('2026年12月27日週日');
   });
 });

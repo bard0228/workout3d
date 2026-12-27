@@ -1,11 +1,14 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import type { ActiveExerciseEntryV2, ActiveWorkoutV2, CategoryId, ExerciseV2, HistoryEntryV2 } from './types';
-import { buildDefaultHistory, DEFAULT_EXERCISES } from './data/defaultData';
+import { buildDefaultHistory } from './data/defaultData';
+import { buildMapped101Exercises } from './data/catalog';
 import { loadActiveWorkout, loadExercises, loadHistory, saveActiveWorkout, saveExercises, saveHistory } from './lib/storage';
 import { ymdTaipei } from './lib/date';
 import { HomeView } from './components/HomeView';
 import { ExercisePickerView } from './components/ExercisePickerView';
 import { WorkoutSessionView } from './components/WorkoutSessionView';
+import { Demo3DSheet } from './components/Demo3DSheet';
+import { ExerciseEditorSheet } from './components/ExerciseEditorSheet';
 
 type ViewName = 'home' | 'picker' | 'session';
 
@@ -29,7 +32,7 @@ function createEntry(ex: ExerciseV2): ActiveExerciseEntryV2 {
 }
 
 export const App: React.FC = () => {
-  const [exercises, setExercises] = useState<ExerciseV2[]>(() => loadExercises(DEFAULT_EXERCISES));
+  const [exercises, setExercises] = useState<ExerciseV2[]>(() => loadExercises(buildMapped101Exercises()));
   const [history, setHistory] = useState<HistoryEntryV2[]>(() => loadHistory(buildDefaultHistory()));
   const [activeWorkout, setActiveWorkout] = useState<ActiveWorkoutV2 | null>(() => loadActiveWorkout());
   const [view, setView] = useState<ViewName>(() => {
@@ -40,6 +43,12 @@ export const App: React.FC = () => {
     return 'home';
   });
   const [toast, setToast] = useState<string | null>(null);
+  const [show3DSheet, setShow3DSheet] = useState(false);
+  const [editorState, setEditorState] = useState<{ open: boolean; exercise: ExerciseV2 | null; defaultCat: CategoryId }>({
+    open: false,
+    exercise: null,
+    defaultCat: '胸部',
+  });
 
   useEffect(() => saveExercises(exercises), [exercises]);
   useEffect(() => saveHistory(history), [history]);
@@ -72,6 +81,7 @@ export const App: React.FC = () => {
   };
 
   const handleBackToPicker = () => {
+    setShow3DSheet(false);
     setActiveWorkout(prev => {
       if (!prev) return null;
       const curId = prev.activeExerciseId;
@@ -96,6 +106,7 @@ export const App: React.FC = () => {
   };
 
   const handleFinishExercise = () => {
+    setShow3DSheet(false);
     if (!activeWorkout) { setView('picker'); return; }
     const curId = activeWorkout.activeExerciseId;
     const curEx = exercises.find(e => e.id === curId);
@@ -137,6 +148,23 @@ export const App: React.FC = () => {
     setView('picker');
   };
 
+  const handleSaveExercise = (saved: ExerciseV2) => {
+    setExercises(prev => {
+      const exists = prev.some(e => e.id === saved.id);
+      if (exists) return prev.map(e => (e.id === saved.id ? saved : e));
+      return [saved, ...prev];
+    });
+    setEditorState(s => ({ ...s, open: false }));
+    showToast(`已儲存「${saved.name}」`);
+  };
+
+  const handleDeleteExercise = (exerciseId: string) => {
+    const target = exercises.find(e => e.id === exerciseId);
+    setExercises(prev => prev.map(e => (e.id === exerciseId ? { ...e, deletedAt: Date.now(), updatedAt: Date.now() } : e)));
+    setEditorState(s => ({ ...s, open: false }));
+    if (target) showToast(`已刪除「${target.name}」`);
+  };
+
   const activeEx = activeWorkout ? exercises.find(e => e.id === activeWorkout.activeExerciseId) : undefined;
   const activeEntry = activeWorkout && activeEx ? activeWorkout.entries[activeEx.id] : undefined;
 
@@ -169,7 +197,8 @@ export const App: React.FC = () => {
           onBackHome={() => setView('home')}
           onStartExercise={handleStartExercise}
           onResumeTraining={handleResumeTraining}
-          onAddExercise={(cat: CategoryId) => showToast(`將於 T2 擴充 22 肌群與 3D 綁定編輯器（預選：${cat === '全部' ? '胸部' : cat}）`)}
+          onAddExercise={cat => setEditorState({ open: true, exercise: null, defaultCat: cat })}
+          onEditExercise={ex => setEditorState({ open: true, exercise: ex, defaultCat: ex.category })}
         />
       )}
 
@@ -188,12 +217,28 @@ export const App: React.FC = () => {
           }}
           onBackToPicker={handleBackToPicker}
           onSwitchExercise={targetId => {
+            setShow3DSheet(false);
             setActiveWorkout(prev => (prev ? { ...prev, activeExerciseId: targetId } : null));
             const target = exercises.find(e => e.id === targetId);
             if (target) showToast(`已切換至「${target.name}」`);
           }}
           onFinishExercise={handleFinishExercise}
-          onOpen3D={() => showToast(`3D 骨架播放器（${activeEx.clipId}）將於 T2 階段接入`)}
+          onOpen3D={() => setShow3DSheet(true)}
+        />
+      )}
+
+      {/* Strictly unmount Demo3DSheet & <canvas> on close to release WebGL context */}
+      {show3DSheet && activeEx && (
+        <Demo3DSheet exercise={activeEx} onClose={() => setShow3DSheet(false)} />
+      )}
+
+      {editorState.open && (
+        <ExerciseEditorSheet
+          initialExercise={editorState.exercise}
+          defaultCategory={editorState.defaultCat}
+          onSave={handleSaveExercise}
+          onDelete={editorState.exercise ? handleDeleteExercise : undefined}
+          onClose={() => setEditorState(s => ({ ...s, open: false }))}
         />
       )}
 
