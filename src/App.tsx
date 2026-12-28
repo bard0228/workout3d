@@ -201,11 +201,13 @@ export const App: React.FC = () => {
     }
     setPullingPicker(true);
     if (pullTimerRef.current) clearTimeout(pullTimerRef.current);
+    // Mount the REAL picker page immediately; it is pulled up from the bottom
+    // (same DOM, same 412px shell) while the monster body rises in sync.
+    setView('picker');
     pullTimerRef.current = window.setTimeout(() => {
       window.scrollTo(0, 0);
-      setView('picker');
       setPullingPicker(false);
-    }, 640);
+    }, 680);
   };
 
   const handleUpdateExercisePhoto = (exerciseId: string, photoDataUrl: string) => {
@@ -423,7 +425,7 @@ export const App: React.FC = () => {
 
   return (
     <div id="app-shell">
-      {view === 'home' && (
+      {(view === 'home' || pullingPicker) && (
         <HomeView
           exercises={exercises}
           history={history}
@@ -435,10 +437,10 @@ export const App: React.FC = () => {
         />
       )}
 
-      {pullingPicker && view === 'home' && (
-        <div className="picker-pull-overlay" id="picker-pull-overlay" aria-hidden="true">
-          <div className="picker-pull-sheet">
-            <div className="picker-pull-hands">
+      {view === 'picker' && (
+        <div className={pullingPicker ? 'picker-pull-live' : 'picker-live'} id="picker-live">
+          {pullingPicker && (
+            <div className="picker-pull-hands" aria-hidden="true">
               <svg width="86" height="58" viewBox="0 0 86 58" fill="none" style={{ overflow: 'visible' }}>
                 <path d="M10 4 C10 2, 76 2, 76 4 L78 26 C78 38, 69 44, 63 38 L61 28 C61 44, 51 50, 45 43 L43 30 C43 46, 33 50, 27 43 L25 30 C25 42, 14 44, 10 34 Z" fill="#67c5aa" stroke="#1d2430" strokeWidth="4" strokeLinejoin="round" />
                 <path d="M26 14 L26 24 M44 14 L44 26 M62 14 L62 24" stroke="#286e5a" strokeWidth="3" strokeLinecap="round" />
@@ -448,36 +450,21 @@ export const App: React.FC = () => {
                 <path d="M26 14 L26 24 M44 14 L44 26 M62 14 L62 24" stroke="#286e5a" strokeWidth="3" strokeLinecap="round" />
               </svg>
             </div>
-            <ExercisePickerView
-              exercises={exercises}
-              initialCategory={pickerCategory}
-              hasActiveLoggedSets={hasActiveLoggedSets}
-              isTransitionPreview
-              onBackHome={() => {}}
-              onStartExercise={() => {}}
-              onResumeTraining={() => {}}
-              onAddExercise={() => {}}
-              onEditExercise={() => {}}
-              onUpdateExercisePhoto={() => {}}
-              onReorderExercises={() => {}}
-            />
-          </div>
+          )}
+          <ExercisePickerView
+            exercises={exercises}
+            initialCategory={pickerCategory}
+            hasActiveLoggedSets={hasActiveLoggedSets}
+            isTransitionPreview={pullingPicker}
+            onBackHome={() => setView('home')}
+            onStartExercise={handleStartExercise}
+            onResumeTraining={handleResumeTraining}
+            onAddExercise={cat => setEditorState({ open: true, exercise: null, defaultCat: cat })}
+            onEditExercise={ex => setEditorState({ open: true, exercise: ex, defaultCat: ex.category })}
+            onUpdateExercisePhoto={handleUpdateExercisePhoto}
+            onReorderExercises={handleReorderExercises}
+          />
         </div>
-      )}
-
-      {view === 'picker' && (
-        <ExercisePickerView
-          exercises={exercises}
-          initialCategory={pickerCategory}
-          hasActiveLoggedSets={hasActiveLoggedSets}
-          onBackHome={() => setView('home')}
-          onStartExercise={handleStartExercise}
-          onResumeTraining={handleResumeTraining}
-          onAddExercise={cat => setEditorState({ open: true, exercise: null, defaultCat: cat })}
-          onEditExercise={ex => setEditorState({ open: true, exercise: ex, defaultCat: ex.category })}
-          onUpdateExercisePhoto={handleUpdateExercisePhoto}
-          onReorderExercises={handleReorderExercises}
-        />
       )}
 
       {view === 'session' && activeEx && activeEntry && (

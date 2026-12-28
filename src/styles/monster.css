@@ -551,23 +551,36 @@ body {
   transition: opacity 0.14s ease;
 }
 
-.picker-pull-overlay {
+/* The REAL picker page (same DOM, same 412px framed shell) is pulled up from the
+   bottom edge; the monster peeks over its top edge and rises in sync. */
+.picker-live { display: contents; }
+.picker-pull-live {
   position: fixed;
-  inset: 0;
-  z-index: 160;
-  pointer-events: none;
-  overflow: hidden;
-}
-.picker-pull-sheet {
-  position: relative;
+  top: 0;
+  left: 50%;
   width: 100%;
-  max-width: 480px;
-  height: 100%;
-  margin: 0 auto;
+  max-width: 412px;
+  height: 100dvh;
+  overflow: visible;
+  z-index: 56;
+  pointer-events: none;
   background: var(--bg);
-  border-top: var(--b3);
+  background-image: radial-gradient(rgba(29, 36, 48, 0.08) 1.2px, transparent 0);
+  background-size: 18px 18px;
+  border-left: 2px solid var(--ink);
+  border-right: 2px solid var(--ink);
   will-change: transform;
-  animation: monsterPullPageUp 0.64s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  transform: translate(-50%, 100dvh);
+  animation: monsterPullPageUp 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.picker-pull-live::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  right: -2px;
+  top: -3px;
+  height: 3px;
+  background: var(--ink);
 }
 .picker-pull-hands {
   position: absolute;
@@ -579,13 +592,25 @@ body {
   padding: 0 22px;
   z-index: 170;
   pointer-events: none;
-  animation: monsterPullHandsGrip 0.64s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: monsterPullHandsGrip 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.monster-stage[data-pose="pull"] {
+  background: transparent;
+  will-change: transform;
+  animation: monsterBodyRise 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.monster-stage[data-pose="pull"] .monster-body-group { animation: none; }
+
+@keyframes monsterBodyRise {
+  0% { transform: translate(-50%, 0); }
+  20% { transform: translate(-50%, -5dvh); }
+  100% { transform: translate(-50%, -100dvh); }
 }
 
 @keyframes monsterPullPageUp {
-  0% { transform: translateY(96vh); }
-  20% { transform: translateY(91vh); }
-  100% { transform: translateY(0); }
+  0% { transform: translate(-50%, 100dvh); }
+  20% { transform: translate(-50%, 95dvh); }
+  100% { transform: translate(-50%, 0); }
 }
 
 @keyframes monsterPullHandsGrip {
@@ -596,8 +621,9 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .picker-pull-sheet,
-  .picker-pull-hands {
+  .picker-pull-live,
+  .picker-pull-hands,
+  .monster-stage[data-pose="pull"] {
     animation-duration: 0.01ms !important;
   }
 }
