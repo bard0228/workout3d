@@ -195,6 +195,25 @@ export const App: React.FC = () => {
   const activeEx = activeWorkout ? exercises.find(e => e.id === activeWorkout.activeExerciseId) : undefined;
   const activeEntry = activeWorkout && activeEx ? activeWorkout.entries[activeEx.id] : undefined;
 
+  const previousBest = useMemo(() => {
+    if (!activeEx) return null;
+    const matched = history.filter(
+      h => !h.deletedAt && (h.exerciseId === activeEx.id || h.exerciseName.trim() === activeEx.name.trim())
+    );
+    let best: { weight: number; reps: number; rir?: number | null; unit: string } | null = null;
+    for (const h of matched) {
+      for (const s of h.detailedSets) {
+        if (s.isWarmup) continue;
+        if (!best || s.weight > best.weight || (s.weight === best.weight && s.reps > best.reps)) {
+          best = { weight: s.weight, reps: s.reps, rir: s.rir, unit: s.weightUnit || 'kg' };
+        }
+      }
+    }
+    if (!best) return null;
+    const rirText = best.rir != null ? ` RIR${best.rir >= 5 ? '5+' : best.rir}` : '';
+    return `${best.weight} ${best.unit} × ${best.reps}${rirText}`;
+  }, [activeEx, history]);
+
   const switchableExercises = useMemo(() => {
     if (!activeWorkout) return [];
     return activeWorkout.order
@@ -236,6 +255,7 @@ export const App: React.FC = () => {
         <WorkoutSessionView
           exercise={activeEx}
           entry={activeEntry}
+          previousBest={previousBest}
           switchableExercises={switchableExercises}
           onUpdateEntry={updater => {
             setActiveWorkout(prev => {

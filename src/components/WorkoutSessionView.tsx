@@ -7,6 +7,7 @@ import { BottomSheet } from './BottomSheet';
 interface WorkoutSessionViewProps {
   exercise: ExerciseV2;
   entry: ActiveExerciseEntryV2;
+  previousBest?: string | null;
   switchableExercises: { exercise: ExerciseV2; setsCount: number }[];
   onUpdateEntry: (updater: (prev: ActiveExerciseEntryV2) => ActiveExerciseEntryV2) => void;
   onBackToPicker: () => void;
@@ -18,6 +19,7 @@ interface WorkoutSessionViewProps {
 export const WorkoutSessionView: React.FC<WorkoutSessionViewProps> = ({
   exercise,
   entry,
+  previousBest,
   switchableExercises,
   onUpdateEntry,
   onBackToPicker,
@@ -27,6 +29,7 @@ export const WorkoutSessionView: React.FC<WorkoutSessionViewProps> = ({
 }) => {
   const [now, setNow] = useState(() => Date.now());
   const [switchModalOpen, setSwitchModalOpen] = useState(false);
+  const [confirmDelIdx, setConfirmDelIdx] = useState<number | null>(null);
 
   const restRemaining = entry.restEndAt > now ? Math.max(0, Math.ceil((entry.restEndAt - now) / 1000)) : 0;
   const isResting = restRemaining > 0;
@@ -167,15 +170,17 @@ export const WorkoutSessionView: React.FC<WorkoutSessionViewProps> = ({
           </label>
         </div>
 
-        {entry.isDropSet && (
-          <div className="comic-card" style={{ background: 'var(--coral-light)', padding: '12px 14px' }}>
-            <div style={{ fontSize: 13, fontWeight: 900, marginBottom: 8 }}>遞減接續重量與次數</div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-              <input type="number" inputMode="decimal" className="field-input tnum" value={entry.dropWeightInput} onChange={e => onUpdateEntry(p => ({ ...p, dropWeightInput: e.target.value }))} placeholder="遞減重量" />
-              <input type="number" inputMode="numeric" className="field-input tnum" value={entry.dropRepsInput} onChange={e => onUpdateEntry(p => ({ ...p, dropRepsInput: e.target.value }))} placeholder="遞減次數" />
+        <div className={`drop-accordion ${entry.isDropSet ? 'is-open' : ''}`}>
+          <div className="drop-inner">
+            <div className="comic-card" style={{ background: 'var(--coral-light)', padding: '12px 14px' }}>
+              <div style={{ fontSize: 13, fontWeight: 900, marginBottom: 8 }}>遞減接續重量與次數</div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+                <input type="number" inputMode="decimal" className="field-input tnum" value={entry.dropWeightInput} onChange={e => onUpdateEntry(p => ({ ...p, dropWeightInput: e.target.value }))} placeholder="遞減重量" />
+                <input type="number" inputMode="numeric" className="field-input tnum" value={entry.dropRepsInput} onChange={e => onUpdateEntry(p => ({ ...p, dropRepsInput: e.target.value }))} placeholder="遞減次數" />
+              </div>
             </div>
           </div>
-        )}
+        </div>
 
         <div className="comic-card" style={{ padding: 14 }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, fontWeight: 800 }}>
@@ -202,57 +207,73 @@ export const WorkoutSessionView: React.FC<WorkoutSessionViewProps> = ({
             <span className="tnum">容量 {totalVol.toLocaleString()} {entry.weightUnit}</span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {entry.logs.length > 0 ? entry.logs.map((l, idx) => (
-              <div key={l.id} className="he-set-row" style={{ background: l.isWarmup ? 'var(--butter-light)' : 'var(--mint-light)' }}>
-                <span className="tnum" style={{ fontSize: 12, fontWeight: 900, textAlign: 'center' }}>{l.isWarmup ? '熱身' : `#${idx + 1}`}</span>
-                <input
-                  type="number"
-                  inputMode="decimal"
-                  className="he-mini-inp tnum"
-                  value={l.weight}
-                  onChange={e => {
-                    const val = Number(e.target.value) || 0;
-                    onUpdateEntry(p => ({ ...p, logs: p.logs.map((item, i) => i === idx ? { ...item, weight: val } : item) }));
-                  }}
-                />
-                <input
-                  type="number"
-                  inputMode="numeric"
-                  className="he-mini-inp tnum"
-                  value={l.reps}
-                  onChange={e => {
-                    const val = Number(e.target.value) || 0;
-                    onUpdateEntry(p => ({ ...p, logs: p.logs.map((item, i) => i === idx ? { ...item, reps: val } : item) }));
-                  }}
-                />
-                <input
-                  type="number"
-                  inputMode="numeric"
-                  min="0"
-                  max="5"
-                  className="he-mini-inp tnum"
-                  value={l.rir ?? 2}
-                  onChange={e => {
-                    const val = Number(e.target.value) || 0;
-                    onUpdateEntry(p => ({ ...p, logs: p.logs.map((item, i) => i === idx ? { ...item, rir: val } : item) }));
-                  }}
-                />
-                <button
-                  type="button"
-                  className="btn-flat is-coral icon-only"
-                  style={{ width: 36, height: 36, minWidth: 36, minHeight: 36, borderRadius: 10 }}
-                  aria-label="刪除此組"
-                  onClick={() => onUpdateEntry(p => ({ ...p, logs: p.logs.filter((_, i) => i !== idx) }))}
-                >
-                  ×
-                </button>
-              </div>
-            )) : (
+            {entry.logs.length > 0 ? (
+              <>
+                <div style={{ display: 'grid', gridTemplateColumns: '44px 1fr 1fr 66px 38px', gap: 6, padding: '0 6px 2px', fontSize: 11, fontWeight: 800, color: 'var(--ink-soft)', textAlign: 'center' }}>
+                  <span>組別</span>
+                  <span>重量</span>
+                  <span>{entry.isDuration ? '秒數' : '次數'}</span>
+                  <span>RIR</span>
+                  <span>刪</span>
+                </div>
+                {entry.logs.map((l, idx) => (
+                  <div key={l.id} className="he-set-row" style={{ background: l.isWarmup ? 'var(--butter-light)' : 'var(--mint-light)' }}>
+                    <span className="tnum" style={{ fontSize: 12, fontWeight: 900, textAlign: 'center' }}>{l.isWarmup ? '熱身' : `#${idx + 1}`}</span>
+                    <input
+                      type="number"
+                      inputMode="decimal"
+                      className="he-mini-inp tnum"
+                      value={l.weight}
+                      onChange={e => {
+                        const val = Number(e.target.value) || 0;
+                        onUpdateEntry(p => ({ ...p, logs: p.logs.map((item, i) => i === idx ? { ...item, weight: val } : item) }));
+                      }}
+                    />
+                    <input
+                      type="number"
+                      inputMode="numeric"
+                      className="he-mini-inp tnum"
+                      value={l.reps}
+                      onChange={e => {
+                        const val = Number(e.target.value) || 0;
+                        onUpdateEntry(p => ({ ...p, logs: p.logs.map((item, i) => i === idx ? { ...item, reps: val } : item) }));
+                      }}
+                    />
+                    <input
+                      type="number"
+                      inputMode="numeric"
+                      min="0"
+                      max="5"
+                      className="he-mini-inp tnum"
+                      value={l.rir ?? 2}
+                      onChange={e => {
+                        const val = Number(e.target.value) || 0;
+                        onUpdateEntry(p => ({ ...p, logs: p.logs.map((item, i) => i === idx ? { ...item, rir: val } : item) }));
+                      }}
+                    />
+                    <button
+                      type="button"
+                      className="btn-flat is-coral icon-only"
+                      style={{ width: 36, height: 36, minWidth: 36, minHeight: 36, borderRadius: 10 }}
+                      aria-label="刪除此組"
+                      onClick={() => setConfirmDelIdx(idx)}
+                    >
+                      ×
+                    </button>
+                  </div>
+                ))}
+              </>
+            ) : (
               <div style={{ textAlign: 'center', fontSize: 13, fontWeight: 700, color: 'var(--ink-soft)', padding: '10px 0' }}>
                 點上方數字輸入後，按「完成第 1 組」
               </div>
             )}
           </div>
+        </div>
+
+        <div className="comic-card" id="ses-prev-card" style={{ background: 'var(--butter-light)', padding: '12px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <span style={{ fontSize: 13, fontWeight: 900 }}>上次最佳紀錄</span>
+          <span className="tnum" style={{ fontSize: 14, fontWeight: 900 }}>{previousBest || '尚無歷史紀錄'}</span>
         </div>
       </main>
 
@@ -297,7 +318,7 @@ export const WorkoutSessionView: React.FC<WorkoutSessionViewProps> = ({
                 </div>
               </div>
               <div style={{ textAlign: 'center', padding: '12px 0' }}>
-                <div style={{ fontSize: 15, fontWeight: 900, color: 'var(--ink-soft)' }}>第 {entry.logs.length} 組完成 · 組間休息倒數</div>
+                <div style={{ fontSize: 15, fontWeight: 900, color: 'var(--ink-soft)' }}>第 {entry.logs.length} 組完成 · 往下滑可縮小為底部倒數</div>
                 <div className="rest-big-clock tnum">{restText}</div>
                 <div className="rest-prog-track"><div className="rest-prog-fill" style={{ width: `${restPct}%` }} /></div>
               </div>
@@ -342,6 +363,34 @@ export const WorkoutSessionView: React.FC<WorkoutSessionViewProps> = ({
               })}
             </div>
             <button type="button" className="btn-flat" style={{ width: '100%', minHeight: 44 }} onClick={() => setSwitchModalOpen(false)}>取消</button>
+          </div>
+        </div>
+      )}
+
+      {/* Confirm Delete Logged Set Modal */}
+      {confirmDelIdx !== null && entry.logs[confirmDelIdx] && (
+        <div className="modal-portal" role="dialog" aria-modal="true">
+          <div className="sheet-scrim" onClick={() => setConfirmDelIdx(null)} />
+          <div className="modal-box">
+            <div style={{ fontSize: 18, fontWeight: 900, marginBottom: 8 }}>刪除這一組？</div>
+            <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--ink-soft)', lineHeight: 1.5, marginBottom: 18 }}>
+              確定要刪除第 {confirmDelIdx + 1} 組（{entry.logs[confirmDelIdx].weight}{entry.logs[confirmDelIdx].weightUnit || entry.weightUnit} × {entry.logs[confirmDelIdx].reps}）嗎？
+            </div>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button type="button" className="btn-flat" style={{ flex: 1, minHeight: 46 }} onClick={() => setConfirmDelIdx(null)}>取消</button>
+              <button
+                type="button"
+                className="btn-flat is-coral"
+                style={{ flex: 1, minHeight: 46 }}
+                onClick={() => {
+                  const target = confirmDelIdx;
+                  setConfirmDelIdx(null);
+                  onUpdateEntry(p => ({ ...p, logs: p.logs.filter((_, i) => i !== target) }));
+                }}
+              >
+                確定刪除
+              </button>
+            </div>
           </div>
         </div>
       )}

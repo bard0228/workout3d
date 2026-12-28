@@ -69,15 +69,15 @@ export const HistoryEditSheet: React.FC<HistoryEditSheetProps> = ({ entry, onSav
               </button>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '44px 1fr 1fr 66px 38px', gap: 6, padding: '0 8px 6px', fontSize: 11, fontWeight: 800, color: 'var(--ink-soft)', textAlign: 'center' }}>
-              <span>組數</span>
+            <div style={{ display: 'grid', gridTemplateColumns: '44px 1fr 1fr 66px 38px', gap: 6, padding: '0 8px 6px', fontSize: 12, fontWeight: 800, color: 'var(--ink-soft)', textAlign: 'center' }}>
+              <span>組別</span>
               <span>重量(kg)</span>
-              <span>次數/秒</span>
+              <span>次數</span>
               <span>RIR</span>
-              <span>刪除</span>
+              <span>刪</span>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 12 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 10 }}>
               {sets.map((s, idx) => (
                 <div key={idx} className="he-set-row">
                   <button
@@ -131,7 +131,7 @@ export const HistoryEditSheet: React.FC<HistoryEditSheetProps> = ({ entry, onSav
 
             <button
               type="button"
-              className="btn-flat is-butter"
+              className="btn-flat"
               style={{ width: '100%', minHeight: 42, marginBottom: 14 }}
               onClick={addSet}
             >
@@ -142,15 +142,15 @@ export const HistoryEditSheet: React.FC<HistoryEditSheetProps> = ({ entry, onSav
               <button
                 type="button"
                 className="btn-flat is-coral"
-                style={{ minHeight: 48 }}
+                style={{ minHeight: 50 }}
                 onClick={() => setConfirmDeleteEntry(true)}
               >
-                刪除紀錄
+                刪除整筆
               </button>
               <button
                 type="button"
                 className="btn-flat is-mint"
-                style={{ flex: 1, minHeight: 48, fontSize: 15 }}
+                style={{ flex: 1, minHeight: 50, fontSize: 15 }}
                 onClick={() => handleSave(requestClose)}
               >
                 儲存修改

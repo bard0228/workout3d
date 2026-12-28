@@ -4,6 +4,7 @@ import { CATALOG_680, clipToMuscleWeights, getCatalogClip, has3DMuscleHotspot } 
 import { STANDARD_MUSCLES_22 } from '../lib/muscles';
 import { compressImage } from '../lib/imageUtils';
 import { BottomSheet } from './BottomSheet';
+import { MonsterDropdown } from './MonsterDropdown';
 
 interface ExerciseEditorSheetProps {
   initialExercise?: ExerciseV2 | null;
@@ -34,21 +35,16 @@ export const ExerciseEditorSheet: React.FC<ExerciseEditorSheetProps> = ({
   );
   const [photo, setPhoto] = useState<string>(initialExercise?.photo || '');
 
-  const [catOpen, setCatOpen] = useState(false);
-  const [clipOpen, setClipOpen] = useState(false);
-  const [clipSearch, setClipSearch] = useState('');
   const [musclePickerOpen, setMusclePickerOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const selectedClip = useMemo(() => getCatalogClip(clipId), [clipId]);
 
-  const filteredClips = useMemo(() => {
-    const q = clipSearch.trim().toLowerCase();
-    const list = q
-      ? CATALOG_680.filter(c => c.name.toLowerCase().includes(q) || c.id.toLowerCase().includes(q))
-      : CATALOG_680;
-    return list.slice(0, 40);
-  }, [clipSearch]);
+  const catOptions = useMemo(() => CATS.map(c => ({ value: c, label: c })), []);
+  const clipOptions = useMemo(
+    () => CATALOG_680.map(c => ({ value: c.id, label: `${c.name} (${c.id})`, meta: `${c.muscles.length} 肌群` })),
+    []
+  );
 
   const availableMusclesToAdd = useMemo(() => {
     const existing = new Set(muscles.map(m => m.id));
@@ -132,59 +128,26 @@ export const ExerciseEditorSheet: React.FC<ExerciseEditorSheetProps> = ({
           ))}
         </div>
 
-        {/* Custom Category Accordion Dropdown (No native <select>) */}
+        {/* Custom Monster Accordion Dropdown (1:1 prototype .m-dd) */}
         <div style={{ fontSize: 13, fontWeight: 800, margin: '12px 0 6px' }}>部位資料夾</div>
-        <button type="button" className="btn-flat" style={{ width: '100%', justifyContent: 'space-between' }} onClick={() => { setCatOpen(o => !o); setClipOpen(false); }}>
-          <span>{category}</span>
-          <span>{catOpen ? '▲' : '▼'}</span>
-        </button>
-        {catOpen && (
-          <div style={{ marginTop: 6, border: 'var(--b3)', borderRadius: 14, background: 'var(--card)', padding: 6, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 6 }}>
-            {CATS.map(c => (
-              <button key={c} type="button" className={`btn-flat ${category === c ? 'is-butter' : ''}`} style={{ minHeight: 38 }} onClick={() => { setCategory(c); setCatOpen(false); }}>
-                {c}
-              </button>
-            ))}
-          </div>
-        )}
+        <MonsterDropdown
+          id="ed-cat-dd"
+          value={category}
+          options={catOptions}
+          onChange={val => setCategory(val as MuscleCategory)}
+        />
 
-        {/* 680 3D Clip Searchable Dropdown */}
+        {/* 680 3D Clip Searchable Monster Dropdown */}
         <div style={{ fontSize: 13, fontWeight: 800, margin: '12px 0 6px' }}>綁定 3D 演示模型（680 動作庫）</div>
-        <button type="button" className="btn-flat" style={{ width: '100%', justifyContent: 'space-between', textAlign: 'left' }} onClick={() => { setClipOpen(o => !o); setCatOpen(false); }}>
-          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            {selectedClip ? `${selectedClip.name} (${selectedClip.id})` : clipId}
-          </span>
-          <span>{clipOpen ? '▲' : '▼'}</span>
-        </button>
-        {clipOpen && (
-          <div style={{ marginTop: 6, border: 'var(--b3)', borderRadius: 16, background: 'var(--card)', padding: 8 }}>
-            <input
-              type="search"
-              className="field-input"
-              style={{ minHeight: 38, marginBottom: 6, fontSize: 13 }}
-              value={clipSearch}
-              onChange={e => setClipSearch(e.target.value)}
-              placeholder="搜尋 680 個 3D 模型（英文或 ID）..."
-            />
-            <div style={{ maxHeight: 160, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 4 }}>
-              {filteredClips.map(c => (
-                <button
-                  key={c.id}
-                  type="button"
-                  className={`btn-flat ${c.id === clipId ? 'is-butter' : ''}`}
-                  style={{ width: '100%', minHeight: 38, justifyContent: 'space-between', fontSize: 12 }}
-                  onClick={() => {
-                    setClipId(c.id);
-                    setClipOpen(false);
-                  }}
-                >
-                  <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</span>
-                  <span style={{ fontSize: 11, color: 'var(--ink-soft)', flexShrink: 0 }}>{c.muscles.length} 肌群</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
+        <MonsterDropdown
+          id="ed-clip-dd"
+          value={clipId}
+          options={clipOptions}
+          onChange={val => setClipId(val)}
+          searchable
+          searchPlaceholder="搜尋 680 個 3D 模型（英文或 ID）..."
+          emptyText="找不到符合的 3D 模型"
+        />
 
         {/* 22-Muscle Continuous Share Editor (ADR-02) */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '14px 0 6px' }}>
