@@ -214,7 +214,7 @@ export const WorkoutSessionView: React.FC<WorkoutSessionViewProps> = ({
                   <span>重量</span>
                   <span>{entry.isDuration ? '秒數' : '次數'}</span>
                   <span>RIR</span>
-                  <span>刪</span>
+                  <span aria-hidden="true" />
                 </div>
                 {entry.logs.map((l, idx) => (
                   <div key={l.id} className="he-set-row" style={{ background: l.isWarmup ? 'var(--butter-light)' : 'var(--mint-light)' }}>

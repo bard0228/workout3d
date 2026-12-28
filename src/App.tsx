@@ -1,10 +1,20 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import type { User } from 'firebase/auth';
 import type { ActiveExerciseEntryV2, ActiveWorkoutV2, CategoryId, ExerciseV2, HistoryEntryV2 } from './types';
 import { buildDefaultHistory } from './data/defaultData';
 import { buildMapped101Exercises } from './data/catalog';
 import { loadActiveWorkout, loadExercises, loadHistory, saveActiveWorkout, saveExercises, saveHistory } from './lib/storage';
 import { ymdTaipei } from './lib/date';
 import { reorderExercisesByIds } from './lib/workout';
+import type { MigrationResult } from './lib/migration';
+import {
+  mergeByUpdatedAt,
+  pullCloudV2Data,
+  pushCloudV2Data,
+  signInWithGoogle,
+  signOutGoogle,
+  subscribeAuthState,
+} from './lib/firebaseSync';
 import { HomeView } from './components/HomeView';
 import { ExercisePickerView } from './components/ExercisePickerView';
 import { WorkoutSessionView } from './components/WorkoutSessionView';
@@ -12,8 +22,9 @@ import { Demo3DSheet } from './components/Demo3DSheet';
 import { ExerciseEditorSheet } from './components/ExerciseEditorSheet';
 import { HistoryEditSheet } from './components/HistoryEditSheet';
 import { StatsCalendarView, type StatsTab } from './components/StatsCalendarView';
+import { SettingsView } from './components/SettingsView';
 
-type ViewName = 'home' | 'picker' | 'session' | 'stats';
+type ViewName = 'home' | 'picker' | 'session' | 'stats' | 'settings';
 
 function createEntry(ex: ExerciseV2): ActiveExerciseEntryV2 {
   return {
@@ -55,13 +66,112 @@ export const App: React.FC = () => {
     defaultCat: '胸部',
   });
 
+  // T5 Firebase Auth & Firestore v2_* sync state
+  const [user, setUser] = useState<User | null>(null);
+  const [syncing, setSyncing] = useState(false);
+  const [syncStatus, setSyncStatus] = useState('');
+  const latestRef = useRef({ exercises, history });
+  latestRef.current = { exercises, history };
+
   useEffect(() => saveExercises(exercises), [exercises]);
   useEffect(() => saveHistory(history), [history]);
   useEffect(() => saveActiveWorkout(activeWorkout), [activeWorkout]);
 
   const showToast = (msg: string) => {
     setToast(msg);
-    window.setTimeout(() => setToast(prev => (prev === msg ? null : prev)), 2000);
+    window.setTimeout(() => setToast(prev => (prev === msg ? null : prev)), 2200);
+  };
+
+  // Subscribe to Firebase Auth & pull cloud v2_* on sign-in
+  useEffect(() => {
+    return subscribeAuthState(async (u) => {
+      setUser(u);
+      if (!u) {
+        setSyncStatus('');
+        return;
+      }
+      setSyncing(true);
+      setSyncStatus('正在與 Firestore v2_* 同步...');
+      try {
+        const remote = await pullCloudV2Data(u.uid);
+        if (remote.exercises.length > 0) {
+          setExercises(prev => mergeByUpdatedAt(prev, remote.exercises));
+        }
+        if (remote.history.length > 0) {
+          setHistory(prev =>
+            mergeByUpdatedAt(prev, remote.history).sort((a, b) => b.date.localeCompare(a.date) || b.updatedAt - a.updatedAt)
+          );
+        }
+        setSyncStatus('已連線 Firestore v2_*（離線可用）');
+      } catch (err) {
+        setSyncStatus(err instanceof Error ? `雲端同步略過：${err.message}` : '離線本機模式');
+      } finally {
+        setSyncing(false);
+      }
+    });
+  }, []);
+
+  const handleSignIn = async () => {
+    try {
+      const signedUser = await signInWithGoogle();
+      if (signedUser) showToast(`已登入 ${signedUser.email || 'Google 帳號'}`);
+    } catch (err) {
+      showToast(err instanceof Error ? `登入失敗：${err.message}` : 'Google 登入失敗');
+    }
+  };
+
+  const handleSignOut = async () => {
+    await signOutGoogle();
+    showToast('已登出，資料保留於本機');
+  };
+
+  const handleSyncNow = async () => {
+    if (!user || syncing) return;
+    setSyncing(true);
+    setSyncStatus('正在拉取並合併雲端資料...');
+    try {
+      const remote = await pullCloudV2Data(user.uid);
+      const mergedEx = remote.exercises.length ? mergeByUpdatedAt(latestRef.current.exercises, remote.exercises) : latestRef.current.exercises;
+      const mergedHist = (remote.history.length ? mergeByUpdatedAt(latestRef.current.history, remote.history) : latestRef.current.history)
+        .sort((a, b) => b.date.localeCompare(a.date) || b.updatedAt - a.updatedAt);
+      setExercises(mergedEx);
+      setHistory(mergedHist);
+      await pushCloudV2Data(user.uid, mergedEx, mergedHist, (done, total) => {
+        setSyncStatus(`分批寫入雲端中 (${done}/${total})...`);
+      });
+      setSyncStatus('已連線 Firestore v2_*（離線可用）');
+      showToast(`雲端雙向同步完成（${mergedEx.length} 動作 · ${mergedHist.length} 紀錄）`);
+    } catch (err) {
+      setSyncStatus('同步失敗，請稍後重試');
+      showToast(err instanceof Error ? err.message : '同步失敗');
+    } finally {
+      setSyncing(false);
+    }
+  };
+
+  const handleImportMigrated = async (result: MigrationResult) => {
+    const mergedEx = result.exercises.length > 0 ? result.exercises : exercises;
+    const mergedHist = result.history.length > 0 ? result.history : history;
+    setExercises(mergedEx);
+    setHistory(mergedHist);
+
+    if (user) {
+      setSyncing(true);
+      try {
+        await pushCloudV2Data(user.uid, mergedEx, mergedHist, (done, total) => {
+          setSyncStatus(`分批寫入雲端中 (${done}/${total})...`);
+        });
+        setSyncStatus('已連線 Firestore v2_*（離線可用）');
+        showToast(`已匯入並同步 ${mergedEx.length} 動作＋${mergedHist.length} 筆歷史`);
+      } catch {
+        setSyncStatus('本機匯入完成（雲端待同步）');
+        showToast(`本機已匯入 ${mergedEx.length} 動作＋${mergedHist.length} 筆歷史`);
+      } finally {
+        setSyncing(false);
+      }
+    } else {
+      showToast(`已匯入 ${mergedEx.length} 動作＋${mergedHist.length} 筆歷史`);
+    }
   };
 
   const hasActiveLoggedSets = useMemo(() => {
@@ -233,8 +343,8 @@ export const App: React.FC = () => {
           history={history}
           onEnterPicker={() => setView('picker')}
           onOpenStats={tab => { setStatsTab(tab); setView('stats'); }}
+          onOpenSettings={() => setView('settings')}
           onEditHistory={entry => setEditingHistory(entry)}
-          onNotify={showToast}
         />
       )}
 
@@ -285,6 +395,22 @@ export const App: React.FC = () => {
           onBackHome={() => setView('home')}
           onEditHistory={entry => setEditingHistory(entry)}
           onAddHistory={handleAddHistory}
+          onNotify={showToast}
+        />
+      )}
+
+      {view === 'settings' && (
+        <SettingsView
+          user={user}
+          syncStatus={syncStatus}
+          syncing={syncing}
+          exercises={exercises}
+          history={history}
+          onBackHome={() => setView('home')}
+          onSignIn={handleSignIn}
+          onSignOut={handleSignOut}
+          onSyncNow={handleSyncNow}
+          onImportMigrated={handleImportMigrated}
           onNotify={showToast}
         />
       )}

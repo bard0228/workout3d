@@ -74,7 +74,7 @@ export const HistoryEditSheet: React.FC<HistoryEditSheetProps> = ({ entry, onSav
               <span>重量(kg)</span>
               <span>次數</span>
               <span>RIR</span>
-              <span>刪</span>
+              <span aria-hidden="true" />
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 10 }}>

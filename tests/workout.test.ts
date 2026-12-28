@@ -5,6 +5,7 @@ import { rirLabel, rirSuffix } from '../src/lib/rir';
 import { getMuscleLabelZh, getMusclePose, STANDARD_MUSCLES_22 } from '../src/lib/muscles';
 import { formatTaipeiHeaderDate, weekRangeTaipei, ymdTaipei } from '../src/lib/date';
 import { translateMistakeZh } from '../src/lib/mistakeZh';
+import { buildHistoryCsv, buildV2BackupJson, parseAndMigrateBackupJson } from '../src/lib/migration';
 import { buildMapped101Exercises, CATALOG_680, has3DMuscleHotspot } from '../src/data/catalog';
 import { DEFAULT_EXERCISES } from '../src/data/defaultData';
 import type { HistoryEntryV2, SetDataV2 } from '../src/types';
@@ -122,5 +123,49 @@ describe('workout3d core pure logic (T1 + T2)', () => {
     const next = reorderExercisesByIds(items, ['c3', 'c1', 'c2']);
     expect(next.map(x => x.id)).toEqual(['c3', 'b1', 'c1', 'c2']);
     expect(next.map(x => x.sortOrder)).toEqual([0, 1, 2, 3]);
+  });
+
+  it('migrates legacy pro_fit backup JSON with 3D weights & photos and round-trips v2 JSON + CSV', () => {
+    const legacy = JSON.stringify({
+      exercises: [
+        {
+          id: 'leg-1',
+          name: '坐姿腿彎舉',
+          category: '腿部',
+          mode: 'REPS',
+          image: 'data:image/jpeg;base64,abc',
+          primaryMuscles: ['hamstrings'],
+          secondaryMuscles: ['calves'],
+          updatedAt: '2026-12-25T10:00:00Z',
+        },
+      ],
+      history: [
+        {
+          id: 'h-leg-1',
+          date: '2026-12-25',
+          exerciseName: '坐姿腿彎舉',
+          detailedSets: [
+            { id: 's1', weight: 65.8, reps: 12, rir: 1, isWarmup: false, isDropSet: false, weightUnit: 'kg' },
+          ],
+        },
+      ],
+    });
+    const migrated = parseAndMigrateBackupJson(legacy);
+    expect(migrated.sourceVersion).toBe('legacy');
+    expect(migrated.exercises).toHaveLength(1);
+    expect(migrated.exercises[0].photo).toBe('data:image/jpeg;base64,abc');
+    expect(migrated.exercises[0].muscles.length).toBeGreaterThan(0);
+    expect(migrated.history).toHaveLength(1);
+    expect(migrated.history[0].category).toBe('腿部');
+
+    const v2Json = buildV2BackupJson(migrated.exercises, migrated.history);
+    const roundTrip = parseAndMigrateBackupJson(v2Json);
+    expect(roundTrip.sourceVersion).toBe('v2');
+    expect(roundTrip.history).toHaveLength(1);
+
+    const csv = buildHistoryCsv(migrated.history);
+    expect(csv.startsWith('\uFEFF')).toBe(true);
+    expect(csv).toContain('坐姿腿彎舉');
+    expect(csv).toContain('65.8');
   });
 });

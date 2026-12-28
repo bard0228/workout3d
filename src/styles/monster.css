@@ -480,6 +480,11 @@ body {
 }
 .cal-item-btn:active { background: var(--butter-light); }
 
+/* ==================== VIEW 5: SETTINGS (1:1 prototype) ==================== */
+.settings-body { padding: 16px 16px 48px; display: flex; flex-direction: column; gap: 14px; }
+.setting-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-top: 2px dashed rgba(29,36,48,0.16); gap: 10px; }
+.setting-row:first-of-type { border-top: 0; padding-top: 4px; }
+
 /* Modal bounce-in animation */
 @keyframes modalPopIn {
   from { opacity: 0; transform: scale(0.92) translateY(8px); }
