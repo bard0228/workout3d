@@ -37,6 +37,7 @@ export const ExerciseEditorSheet: React.FC<ExerciseEditorSheetProps> = ({
 
   const [musclePickerOpen, setMusclePickerOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmRemoveMuscleIdx, setConfirmRemoveMuscleIdx] = useState<number | null>(null);
 
   const selectedClip = useMemo(() => getCatalogClip(clipId), [clipId]);
 
@@ -183,7 +184,7 @@ export const ExerciseEditorSheet: React.FC<ExerciseEditorSheetProps> = ({
                       className="btn-flat is-coral icon-only"
                       style={{ width: 28, height: 28, minWidth: 28, minHeight: 28, borderRadius: 8 }}
                       aria-label={`移除 ${m.label}`}
-                      onClick={() => setMuscles(prev => prev.filter((_, i) => i !== idx))}
+                      onClick={() => setConfirmRemoveMuscleIdx(idx)}
                     >
                       ×
                     </button>
@@ -257,6 +258,33 @@ export const ExerciseEditorSheet: React.FC<ExerciseEditorSheetProps> = ({
             <div style={{ display: 'flex', gap: 8 }}>
               <button type="button" className="btn-flat" style={{ flex: 1 }} onClick={() => setConfirmDelete(false)}>取消</button>
               <button type="button" className="btn-flat is-coral" style={{ flex: 1 }} onClick={() => onDelete(initialExercise.id)}>確定刪除</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {confirmRemoveMuscleIdx !== null && muscles[confirmRemoveMuscleIdx] && (
+        <div className="modal-portal" role="dialog" aria-modal="true">
+          <div className="sheet-scrim" onClick={() => setConfirmRemoveMuscleIdx(null)} />
+          <div className="modal-box">
+            <div style={{ fontSize: 18, fontWeight: 900, marginBottom: 8 }}>移除此發力肌群？</div>
+            <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 16 }}>
+              確定要移除「{muscles[confirmRemoveMuscleIdx].label}」的權重設定嗎？
+            </div>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button type="button" className="btn-flat" style={{ flex: 1 }} onClick={() => setConfirmRemoveMuscleIdx(null)}>取消</button>
+              <button
+                type="button"
+                className="btn-flat is-coral"
+                style={{ flex: 1 }}
+                onClick={() => {
+                  const target = confirmRemoveMuscleIdx;
+                  setConfirmRemoveMuscleIdx(null);
+                  setMuscles(prev => prev.filter((_, i) => i !== target));
+                }}
+              >
+                確定移除
+              </button>
             </div>
           </div>
         </div>

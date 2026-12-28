@@ -58,11 +58,29 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({ id, isRest = false, on
     let activeDrag = false;
     let canSwipe = false;
 
+    const isInsideScrollableChild = (node: HTMLElement | null): boolean => {
+      let el = node;
+      while (el && el !== panel) {
+        const style = window.getComputedStyle(el);
+        const oy = style.overflowY;
+        if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + 2) {
+          return true;
+        }
+        el = el.parentElement;
+      }
+      return false;
+    };
+
     const onTouchStart = (e: TouchEvent) => {
       if (closingRef.current || e.touches.length !== 1) return;
       const target = e.target as HTMLElement | null;
-      // Never hijack touch inside 3D WebGL canvas or range sliders
-      if (target && (target.tagName === 'CANVAS' || (target.tagName === 'INPUT' && (target as HTMLInputElement).type === 'range'))) {
+      // Never hijack touch inside 3D WebGL canvas, range sliders, or nested scrollable menus (.m-dd-list)
+      if (
+        target &&
+        (target.tagName === 'CANVAS' ||
+          (target.tagName === 'INPUT' && (target as HTMLInputElement).type === 'range') ||
+          isInsideScrollableChild(target))
+      ) {
         canSwipe = false;
         return;
       }

@@ -126,11 +126,11 @@ export const MonsterStage: React.FC<MonsterStageProps> = ({ pose, recommendedCat
         </div>
       </div>
 
-      {/* LEGS OVERLAY (4 sculpted toes, smooth layered fur notches) */}
+      {/* LEGS OVERLAY (4 sculpted toes, smooth layered fur notches, flush top bleed with zero gap) */}
       <div className={`monster-legs-overlay ${pose === 'legs' ? 'is-active' : ''}`} aria-hidden="true">
         <div className="monster-legs-drop">
-          <svg className="legs-dangle" width="100%" height="205" viewBox="0 0 412 205" fill="none">
-            <path d="M 96 -10 L 316 -10 C 322 14, 326 32, 328 48 L 319 47 C 322 60, 322 72, 318 84 L 310 82 C 308 100, 305 116, 302 130 C 310 144, 314 166, 304 172 C 296 177, 290 166, 286 154 C 288 170, 284 184, 274 184 C 264 184, 262 170, 262 158 C 260 172, 254 184, 244 182 C 235 180, 234 166, 236 154 C 230 164, 220 172, 214 164 C 208 156, 216 140, 224 128 C 223 108, 222 90, 220 74 C 212 70, 200 70, 192 74 C 190 90, 189 108, 188 128 C 196 140, 204 156, 198 164 C 192 172, 182 164, 176 154 C 178 166, 177 180, 168 182 C 158 184, 152 172, 150 158 C 150 170, 148 184, 138 184 C 128 184, 124 170, 126 154 C 122 166, 116 177, 108 172 C 98 166, 102 144, 110 130 C 107 116, 104 100, 102 82 L 94 84 C 90 72, 90 60, 93 47 L 84 48 C 86 32, 90 14, 96 -10 Z" fill="#67c5aa" stroke="#1d2430" strokeWidth="4.2" strokeLinejoin="round" />
+          <svg className="legs-dangle" width="100%" height="205" viewBox="0 0 412 205" preserveAspectRatio="xMidYMin meet" fill="none" style={{ overflow: 'visible', display: 'block' }}>
+            <path d="M 96 -60 L 316 -60 L 316 -10 C 322 14, 326 32, 328 48 L 319 47 C 322 60, 322 72, 318 84 L 310 82 C 308 100, 305 116, 302 130 C 310 144, 314 166, 304 172 C 296 177, 290 166, 286 154 C 288 170, 284 184, 274 184 C 264 184, 262 170, 262 158 C 260 172, 254 184, 244 182 C 235 180, 234 166, 236 154 C 230 164, 220 172, 214 164 C 208 156, 216 140, 224 128 C 223 108, 222 90, 220 74 C 212 70, 200 70, 192 74 C 190 90, 189 108, 188 128 C 196 140, 204 156, 198 164 C 192 172, 182 164, 176 154 C 178 166, 177 180, 168 182 C 158 184, 152 172, 150 158 C 150 170, 148 184, 138 184 C 128 184, 124 170, 126 154 C 122 166, 116 177, 108 172 C 98 166, 102 144, 110 130 C 107 116, 104 100, 102 82 L 94 84 C 90 72, 90 60, 93 47 L 84 48 C 86 32, 90 14, 96 -10 Z" fill="#67c5aa" stroke="#1d2430" strokeWidth="4.2" strokeLinejoin="round" />
             <path d="M126 48 Q152 70 178 58" fill="none" stroke="#286e5a" strokeWidth="3.2" strokeLinecap="round" />
             <path d="M286 48 Q260 70 234 58" fill="none" stroke="#286e5a" strokeWidth="3.2" strokeLinecap="round" />
             <path d="M144 92 L148 122" stroke="#286e5a" strokeWidth="3" strokeLinecap="round" />

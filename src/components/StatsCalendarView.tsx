@@ -184,10 +184,46 @@ export const StatsCalendarView: React.FC<StatsCalendarViewProps> = ({
     if (!target || sharing) return;
     setSharing(true);
     try {
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
       const canvas = await html2canvas(target, {
         backgroundColor: '#faf5ea',
         scale: Math.min(2, window.devicePixelRatio || 2),
         useCORS: true,
+        onclone: (clonedDoc) => {
+          // Only adjust the cloned offscreen DOM for html2canvas baseline rendering; live UI stays untouched
+          const fixStyle = clonedDoc.createElement('style');
+          fixStyle.textContent = `
+            img, svg { display: inline-block !important; }
+            #trend-card, #calendar-day-summary {
+              padding: 18px !important;
+            }
+            #trend-card .m-dd-trigger {
+              padding-top: 2px !important;
+              padding-bottom: 10px !important;
+              overflow: visible !important;
+            }
+            #trend-card .m-dd-trigger > span {
+              overflow: visible !important;
+              display: inline-block !important;
+              line-height: 1.3 !important;
+            }
+            #trend-card .toggle-chip,
+            #calendar-day-summary .btn-flat {
+              line-height: 1 !important;
+              overflow: visible !important;
+              padding-top: 2px !important;
+              padding-bottom: 10px !important;
+            }
+            #trend-card #trend-status {
+              padding-top: 4px !important;
+              padding-bottom: 14px !important;
+              line-height: 1.35 !important;
+            }
+          `;
+          clonedDoc.head.appendChild(fixStyle);
+        },
       });
       const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'));
       if (!blob) throw new Error('截圖生成失敗');
@@ -503,6 +539,26 @@ export const StatsCalendarView: React.FC<StatsCalendarViewProps> = ({
                 >
                   ›
                 </button>
+                {(year !== Number(today.slice(0, 4)) || month0 !== Number(today.slice(5, 7)) - 1 || selectedDate !== today) && (
+                  <button
+                    type="button"
+                    id="btn-cal-reset-today"
+                    className="wk-reset-btn"
+                    style={{ width: 34, height: 34, borderRadius: 10 }}
+                    aria-label="回到今日"
+                    title="回到今日"
+                    onClick={() => {
+                      setYear(Number(today.slice(0, 4)));
+                      setMonth0(Number(today.slice(5, 7)) - 1);
+                      setSelectedDate(today);
+                    }}
+                  >
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8" />
+                      <path d="M3 3v5h5" />
+                    </svg>
+                  </button>
+                )}
               </div>
               <span className="tnum" style={{ fontSize: 13, fontWeight: 800, color: 'var(--mint-dark)' }}>
                 已練 {trainedCountThisMonth} 天

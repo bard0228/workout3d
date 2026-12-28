@@ -493,9 +493,10 @@ body {
   to { opacity: 1; transform: translate(-50%, 0); }
 }
 .toast {
-  position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 220;
+  position: fixed; top: calc(env(safe-area-inset-top, 0px) + 76px); left: 50%; transform: translateX(-50%); z-index: 220;
   background: var(--ink); color: var(--butter); border: 2.5px solid var(--butter);
   border-radius: 16px; padding: 10px 18px; font-size: 14px; font-weight: 800;
   white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
+  pointer-events: none;
   animation: toastDrop 0.28s var(--ease-spring) both;
 }
