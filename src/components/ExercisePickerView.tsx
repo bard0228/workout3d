@@ -1,4 +1,5 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import Sortable from 'sortablejs';
 import type { CategoryId, ExerciseV2 } from '../types';
 import { FOLDERS } from '../data/defaultData';
 
@@ -10,6 +11,7 @@ interface ExercisePickerViewProps {
   onResumeTraining: () => void;
   onAddExercise: (cat: CategoryId) => void;
   onEditExercise: (exercise: ExerciseV2) => void;
+  onReorderExercises: (orderedVisibleIds: string[]) => void;
 }
 
 export const ExercisePickerView: React.FC<ExercisePickerViewProps> = ({
@@ -20,6 +22,7 @@ export const ExercisePickerView: React.FC<ExercisePickerViewProps> = ({
   onResumeTraining,
   onAddExercise,
   onEditExercise,
+  onReorderExercises,
 }) => {
   const [activeCat, setActiveCat] = useState<CategoryId>('胸部');
   const [search, setSearch] = useState('');
@@ -30,14 +33,52 @@ export const ExercisePickerView: React.FC<ExercisePickerViewProps> = ({
   const [dyeX, setDyeX] = useState('24%');
   const bannerRef = useRef<HTMLDivElement | null>(null);
   const tabsRef = useRef<HTMLDivElement | null>(null);
+  const listRef = useRef<HTMLDivElement | null>(null);
   const dyeTimerRef = useRef<number | null>(null);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return exercises.filter(
-      e => !e.deletedAt && (activeCat === '全部' || e.category === activeCat) && (!q || e.name.toLowerCase().includes(q))
-    );
+    return exercises
+      .filter(
+        e => !e.deletedAt && (activeCat === '全部' || e.category === activeCat) && (!q || e.name.toLowerCase().includes(q))
+      )
+      .sort((a, b) => (a.sortOrder ?? 9999) - (b.sortOrder ?? 9999));
   }, [exercises, activeCat, search]);
+
+  const canDrag = search.trim().length === 0 && filtered.length > 1;
+  const filteredIdsRef = useRef<string[]>([]);
+  filteredIdsRef.current = filtered.map(e => e.id);
+  const onReorderRef = useRef(onReorderExercises);
+  onReorderRef.current = onReorderExercises;
+
+  useEffect(() => {
+    const el = listRef.current;
+    if (!el || !canDrag) return;
+
+    const sortable = Sortable.create(el, {
+      animation: 180,
+      handle: '.ex-drag-handle',
+      ghostClass: 'ex-row-ghost',
+      forceFallback: false,
+      onEnd: (evt) => {
+        const { oldIndex, newIndex, item, from } = evt;
+        if (oldIndex == null || newIndex == null || oldIndex === newIndex) return;
+        // Revert DOM move so React reconciles cleanly without duplicate/mismatched nodes
+        from.removeChild(item);
+        const refNode = from.children[oldIndex] || null;
+        from.insertBefore(item, refNode);
+
+        const nextIds = [...filteredIdsRef.current];
+        const [moved] = nextIds.splice(oldIndex, 1);
+        nextIds.splice(newIndex, 0, moved);
+        onReorderRef.current(nextIds);
+      },
+    });
+
+    return () => {
+      sortable.destroy();
+    };
+  }, [canDrag, activeCat]);
 
   const handlePickCat = (cat: CategoryId) => {
     if (cat === activeCat) return;
@@ -112,12 +153,26 @@ export const ExercisePickerView: React.FC<ExercisePickerViewProps> = ({
               />
             )}
             <span style={{ fontSize: 16, fontWeight: 900 }}>{activeCat}資料夾</span>
-            <span className="tnum" style={{ fontSize: 13, fontWeight: 800 }}>{filtered.length} 個動作</span>
+            <span className="tnum" style={{ fontSize: 13, fontWeight: 800 }}>
+              {filtered.length} 個動作{canDrag ? ' · 拖曳排序' : ''}
+            </span>
           </div>
 
-          <div className="ex-grid">
+          <div className="ex-grid" ref={listRef}>
             {filtered.map(ex => (
-              <div key={ex.id} className="ex-row-card">
+              <div key={ex.id} className="ex-row-card" data-id={ex.id}>
+                {canDrag && (
+                  <div className="ex-drag-handle" aria-label={`拖曳調整 ${ex.name} 順序`} title="按住拖曳排序">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                      <circle cx="9" cy="6" r="2" />
+                      <circle cx="15" cy="6" r="2" />
+                      <circle cx="9" cy="12" r="2" />
+                      <circle cx="15" cy="12" r="2" />
+                      <circle cx="9" cy="18" r="2" />
+                      <circle cx="15" cy="18" r="2" />
+                    </svg>
+                  </div>
+                )}
                 <button type="button" className="ex-main-tap" onClick={() => setConfirmEx(ex)}>
                   <div className="ex-thumb">
                     {ex.photo ? (

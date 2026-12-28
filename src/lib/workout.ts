@@ -87,3 +87,30 @@ export const getRecommendedCategory = (
 
   return targetCategories[0];
 };
+
+/**
+ * Reorder exercises by applying new relative ordering of `orderedVisibleIds`
+ * while keeping non-visible exercises in their existing slots and normalizing sortOrder.
+ */
+export const reorderExercisesByIds = <T extends { id: string; sortOrder?: number; updatedAt?: number }>(
+  exercises: T[],
+  orderedVisibleIds: string[]
+): T[] => {
+  if (orderedVisibleIds.length <= 1) return exercises;
+  const visibleSet = new Set(orderedVisibleIds);
+  const byId = new Map(exercises.map(e => [e.id, e]));
+  let cursor = 0;
+  const now = Date.now();
+  return exercises
+    .map(item => {
+      if (!visibleSet.has(item.id)) return item;
+      const nextId = orderedVisibleIds[cursor++];
+      return byId.get(nextId) || item;
+    })
+    .map((item, idx) => ({
+      ...item,
+      sortOrder: idx,
+      updatedAt: visibleSet.has(item.id) ? now : item.updatedAt,
+    }));
+};
+

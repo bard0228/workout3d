@@ -3,6 +3,7 @@ import type { CategoryId, ExerciseV2, MuscleCategory, MuscleWeight, RecordMode }
 import { CATALOG_680, clipToMuscleWeights, getCatalogClip, has3DMuscleHotspot } from '../data/catalog';
 import { STANDARD_MUSCLES_22 } from '../lib/muscles';
 import { compressImage } from '../lib/imageUtils';
+import { BottomSheet } from './BottomSheet';
 
 interface ExerciseEditorSheetProps {
   initialExercise?: ExerciseV2 | null;
@@ -85,22 +86,23 @@ export const ExerciseEditorSheet: React.FC<ExerciseEditorSheetProps> = ({
   };
 
   return (
-    <div className="sheet-portal" id="sheet-edit" role="dialog" aria-modal="true">
-      <div className="sheet-scrim" onClick={onClose} />
-      <div className="sheet-panel">
-        <div className="sheet-handle-zone"><div className="sheet-handle-bar" /></div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-          <div style={{ fontSize: 18, fontWeight: 900 }}>{initialExercise ? '編輯訓練動作' : '新增訓練動作'}</div>
-          <button
-            type="button"
-            className="btn-flat icon-only"
-            style={{ width: 38, height: 38, minWidth: 38, minHeight: 38 }}
-            aria-label="關閉"
-            onClick={onClose}
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round"><path d="M18 6L6 18M6 6l12 12" /></svg>
-          </button>
-        </div>
+    <>
+      <BottomSheet id="sheet-edit" onClose={onClose}>
+        {(requestClose) => (
+          <>
+            <div className="sheet-handle-zone"><div className="sheet-handle-bar" /></div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+              <div style={{ fontSize: 18, fontWeight: 900 }}>{initialExercise ? '編輯訓練動作' : '新增訓練動作'}</div>
+              <button
+                type="button"
+                className="btn-flat icon-only"
+                style={{ width: 38, height: 38, minWidth: 38, minHeight: 38 }}
+                aria-label="關閉"
+                onClick={requestClose}
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round"><path d="M18 6L6 18M6 6l12 12" /></svg>
+              </button>
+            </div>
 
         <div style={{ fontSize: 13, fontWeight: 800, marginBottom: 6 }}>動作名稱</div>
         <input type="text" className="field-input" value={name} onChange={e => setName(e.target.value)} placeholder="例如：史密斯上斜胸推" />
@@ -277,7 +279,9 @@ export const ExerciseEditorSheet: React.FC<ExerciseEditorSheetProps> = ({
             儲存動作
           </button>
         </div>
-      </div>
+          </>
+        )}
+      </BottomSheet>
 
       {confirmDelete && initialExercise && onDelete && (
         <div className="modal-portal" role="dialog" aria-modal="true">
@@ -294,6 +298,6 @@ export const ExerciseEditorSheet: React.FC<ExerciseEditorSheetProps> = ({
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 };

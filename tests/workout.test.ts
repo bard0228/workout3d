@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { calculateSetVolume, calculateTotalVolume, getRecommendedCategory, LB_TO_KG } from '../src/lib/workout';
+import { calculateSetVolume, calculateTotalVolume, getRecommendedCategory, LB_TO_KG, reorderExercisesByIds } from '../src/lib/workout';
 import { e1rmSeries, isStagnant, setE1RMkg, weeklyMuscleSetsV2 } from '../src/lib/stats';
 import { rirLabel, rirSuffix } from '../src/lib/rir';
 import { getMuscleLabelZh, getMusclePose, STANDARD_MUSCLES_22 } from '../src/lib/muscles';
 import { formatTaipeiHeaderDate, weekRangeTaipei, ymdTaipei } from '../src/lib/date';
+import { translateMistakeZh } from '../src/lib/mistakeZh';
 import { buildMapped101Exercises, CATALOG_680, has3DMuscleHotspot } from '../src/data/catalog';
 import { DEFAULT_EXERCISES } from '../src/data/defaultData';
 import type { HistoryEntryV2, SetDataV2 } from '../src/types';
@@ -99,5 +100,27 @@ describe('workout3d core pure logic (T1 + T2)', () => {
     expect(getMusclePose('Core')).toBe('other');
     expect(ymdTaipei(now)).toBe('2026-12-27');
     expect(formatTaipeiHeaderDate(now)).toBe('2026年12月27日週日');
+  });
+
+  it('translates 100% of all 3D mistake labels across 680 clips into Traditional Chinese', () => {
+    const labels = Array.from(new Set(CATALOG_680.flatMap(c => c.mistakes.map(m => m.label))));
+    expect(labels.length).toBeGreaterThanOrEqual(140);
+    for (const label of labels) {
+      const zh = translateMistakeZh(label);
+      expect(zh).not.toBe(label);
+      expect(/[\u4e00-\u9fff]/.test(zh)).toBe(true);
+    }
+  });
+
+  it('reorders visible exercises while preserving other categories and updating sortOrder', () => {
+    const items = [
+      { id: 'c1', cat: 'chest', sortOrder: 0 },
+      { id: 'b1', cat: 'back', sortOrder: 1 },
+      { id: 'c2', cat: 'chest', sortOrder: 2 },
+      { id: 'c3', cat: 'chest', sortOrder: 3 },
+    ];
+    const next = reorderExercisesByIds(items, ['c3', 'c1', 'c2']);
+    expect(next.map(x => x.id)).toEqual(['c3', 'b1', 'c1', 'c2']);
+    expect(next.map(x => x.sortOrder)).toEqual([0, 1, 2, 3]);
   });
 });

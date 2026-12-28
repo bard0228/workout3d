@@ -9,6 +9,8 @@ interface HomeViewProps {
   exercises: ExerciseV2[];
   history: HistoryEntryV2[];
   onEnterPicker: () => void;
+  onOpenStats: (tab: 'trend' | 'calendar') => void;
+  onEditHistory: (entry: HistoryEntryV2) => void;
   onNotify: (msg: string) => void;
 }
 
@@ -21,7 +23,14 @@ function conciseSummary(sets: SetDataV2[]): string {
   return `${best.weight}kg × ${best.reps} · ${sets.length}組`;
 }
 
-export const HomeView: React.FC<HomeViewProps> = ({ exercises, history, onEnterPicker, onNotify }) => {
+export const HomeView: React.FC<HomeViewProps> = ({
+  exercises,
+  history,
+  onEnterPicker,
+  onOpenStats,
+  onEditHistory,
+  onNotify,
+}) => {
   const [weekOffset, setWeekOffset] = useState(0);
   const [selectedMuscleId, setSelectedMuscleId] = useState<string | null>(null);
   const [monsterPose, setMonsterPose] = useState<MonsterPose>('idle');
@@ -81,7 +90,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ exercises, history, onEnterP
           <span className="tnum" style={{ fontSize: 14, fontWeight: 800 }}>{headerDate}</span>
         </div>
         <div style={{ display: 'flex', gap: 6 }}>
-          <button type="button" className="btn-flat icon-only" aria-label="統計" onClick={() => onNotify('統計頁將於 T4 階段接入')}>
+          <button type="button" className="btn-flat icon-only" id="btn-home-stats" aria-label="統計" onClick={() => onOpenStats('trend')}>
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M18 20V10M12 20V4M6 20v-6" /></svg>
           </button>
           <button type="button" className="btn-flat icon-only" aria-label="設定與備份" onClick={() => onNotify('雲端同步與備份將於 T5 階段接入')}>
@@ -155,7 +164,7 @@ export const HomeView: React.FC<HomeViewProps> = ({ exercises, history, onEnterP
 
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <h2 className="card-title">歷史訓練紀錄</h2>
-          <button type="button" className="btn-flat icon-only" aria-label="訓練日曆" onClick={() => onNotify('訓練日曆將於 T3 階段接入')}>
+          <button type="button" className="btn-flat icon-only" id="btn-home-calendar" aria-label="訓練日曆" onClick={() => onOpenStats('calendar')}>
             <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="3" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>
           </button>
         </div>
@@ -168,10 +177,10 @@ export const HomeView: React.FC<HomeViewProps> = ({ exercises, history, onEnterP
                 <span className="h-part">{Array.from(new Set(entries.map(e => e.category))).join('＋')}</span>
               </div>
               {entries.map(it => (
-                <div key={it.id} className="h-item-row">
+                <button key={it.id} type="button" className="h-item-btn" onClick={() => onEditHistory(it)}>
                   <span style={{ fontWeight: 800 }}>{it.exerciseName}</span>
                   <span className="tnum" style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink-soft)' }}>{conciseSummary(it.detailedSets)}</span>
-                </div>
+                </button>
               ))}
             </article>
           ))}

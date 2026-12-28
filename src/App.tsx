@@ -4,13 +4,16 @@ import { buildDefaultHistory } from './data/defaultData';
 import { buildMapped101Exercises } from './data/catalog';
 import { loadActiveWorkout, loadExercises, loadHistory, saveActiveWorkout, saveExercises, saveHistory } from './lib/storage';
 import { ymdTaipei } from './lib/date';
+import { reorderExercisesByIds } from './lib/workout';
 import { HomeView } from './components/HomeView';
 import { ExercisePickerView } from './components/ExercisePickerView';
 import { WorkoutSessionView } from './components/WorkoutSessionView';
 import { Demo3DSheet } from './components/Demo3DSheet';
 import { ExerciseEditorSheet } from './components/ExerciseEditorSheet';
+import { HistoryEditSheet } from './components/HistoryEditSheet';
+import { StatsCalendarView, type StatsTab } from './components/StatsCalendarView';
 
-type ViewName = 'home' | 'picker' | 'session';
+type ViewName = 'home' | 'picker' | 'session' | 'stats';
 
 function createEntry(ex: ExerciseV2): ActiveExerciseEntryV2 {
   return {
@@ -42,8 +45,10 @@ export const App: React.FC = () => {
     }
     return 'home';
   });
+  const [statsTab, setStatsTab] = useState<StatsTab>('calendar');
   const [toast, setToast] = useState<string | null>(null);
   const [show3DSheet, setShow3DSheet] = useState(false);
+  const [editingHistory, setEditingHistory] = useState<HistoryEntryV2 | null>(null);
   const [editorState, setEditorState] = useState<{ open: boolean; exercise: ExerciseV2 | null; defaultCat: CategoryId }>({
     open: false,
     exercise: null,
@@ -165,6 +170,28 @@ export const App: React.FC = () => {
     if (target) showToast(`已刪除「${target.name}」`);
   };
 
+  const handleReorderExercises = (orderedVisibleIds: string[]) => {
+    setExercises(prev => reorderExercisesByIds(prev, orderedVisibleIds));
+    showToast('已更新動作順序');
+  };
+
+  const handleSaveHistory = (updated: HistoryEntryV2) => {
+    setHistory(prev => prev.map(h => (h.id === updated.id ? updated : h)));
+    setEditingHistory(null);
+    showToast(`已更新「${updated.exerciseName}」紀錄`);
+  };
+
+  const handleDeleteHistory = (historyId: string) => {
+    const target = history.find(h => h.id === historyId);
+    setHistory(prev => prev.map(h => (h.id === historyId ? { ...h, deletedAt: Date.now(), updatedAt: Date.now() } : h)));
+    setEditingHistory(null);
+    if (target) showToast(`已刪除「${target.exerciseName}」紀錄`);
+  };
+
+  const handleAddHistory = (newEntry: HistoryEntryV2) => {
+    setHistory(prev => [newEntry, ...prev]);
+  };
+
   const activeEx = activeWorkout ? exercises.find(e => e.id === activeWorkout.activeExerciseId) : undefined;
   const activeEntry = activeWorkout && activeEx ? activeWorkout.entries[activeEx.id] : undefined;
 
@@ -186,6 +213,8 @@ export const App: React.FC = () => {
           exercises={exercises}
           history={history}
           onEnterPicker={() => setView('picker')}
+          onOpenStats={tab => { setStatsTab(tab); setView('stats'); }}
+          onEditHistory={entry => setEditingHistory(entry)}
           onNotify={showToast}
         />
       )}
@@ -199,6 +228,7 @@ export const App: React.FC = () => {
           onResumeTraining={handleResumeTraining}
           onAddExercise={cat => setEditorState({ open: true, exercise: null, defaultCat: cat })}
           onEditExercise={ex => setEditorState({ open: true, exercise: ex, defaultCat: ex.category })}
+          onReorderExercises={handleReorderExercises}
         />
       )}
 
@@ -227,6 +257,18 @@ export const App: React.FC = () => {
         />
       )}
 
+      {view === 'stats' && (
+        <StatsCalendarView
+          initialTab={statsTab}
+          exercises={exercises}
+          history={history}
+          onBackHome={() => setView('home')}
+          onEditHistory={entry => setEditingHistory(entry)}
+          onAddHistory={handleAddHistory}
+          onNotify={showToast}
+        />
+      )}
+
       {/* Strictly unmount Demo3DSheet & <canvas> on close to release WebGL context */}
       {show3DSheet && activeEx && (
         <Demo3DSheet exercise={activeEx} onClose={() => setShow3DSheet(false)} />
@@ -239,6 +281,15 @@ export const App: React.FC = () => {
           onSave={handleSaveExercise}
           onDelete={editorState.exercise ? handleDeleteExercise : undefined}
           onClose={() => setEditorState(s => ({ ...s, open: false }))}
+        />
+      )}
+
+      {editingHistory && (
+        <HistoryEditSheet
+          entry={editingHistory}
+          onSave={handleSaveHistory}
+          onDelete={handleDeleteHistory}
+          onClose={() => setEditingHistory(null)}
         />
       )}
 

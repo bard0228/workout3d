@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import type { ActiveExerciseEntryV2, ExerciseV2, SetDataV2 } from '../types';
 import { calculateTotalVolume } from '../lib/workout';
 import { RIR_OPTIONS, rirLabel } from '../lib/rir';
+import { BottomSheet } from './BottomSheet';
 
 interface WorkoutSessionViewProps {
   exercise: ExerciseV2;
@@ -283,34 +284,35 @@ export const WorkoutSessionView: React.FC<WorkoutSessionViewProps> = ({
 
       {/* 80% Rest Countdown Drawer */}
       {isResting && entry.restDrawerOpen && (
-        <div className="sheet-portal" role="dialog" aria-modal="true">
-          <div className="sheet-scrim" onClick={() => onUpdateEntry(p => ({ ...p, restDrawerOpen: false }))} />
-          <div className="sheet-panel is-rest">
-            <div>
-              <div className="sheet-handle-zone"><div className="sheet-handle-bar" /></div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 }}>
-                <span style={{ fontSize: 15, fontWeight: 900 }}>{exercise.name}</span>
-                <button type="button" className="btn-flat" style={{ minHeight: 38 }} onClick={() => onUpdateEntry(p => ({ ...p, restDrawerOpen: false }))}>
-                  縮小
+        <BottomSheet isRest onClose={() => onUpdateEntry(p => ({ ...p, restDrawerOpen: false }))}>
+          {(requestClose) => (
+            <>
+              <div>
+                <div className="sheet-handle-zone"><div className="sheet-handle-bar" /></div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 4 }}>
+                  <span style={{ fontSize: 15, fontWeight: 900 }}>{exercise.name}</span>
+                  <button type="button" className="btn-flat" style={{ minHeight: 38 }} onClick={requestClose}>
+                    縮小
+                  </button>
+                </div>
+              </div>
+              <div style={{ textAlign: 'center', padding: '12px 0' }}>
+                <div style={{ fontSize: 15, fontWeight: 900, color: 'var(--ink-soft)' }}>第 {entry.logs.length} 組完成 · 組間休息倒數</div>
+                <div className="rest-big-clock tnum">{restText}</div>
+                <div className="rest-prog-track"><div className="rest-prog-fill" style={{ width: `${restPct}%` }} /></div>
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingBottom: 8 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                  <button type="button" className="btn-flat tnum" style={{ minHeight: 54, fontSize: 17 }} onClick={() => adjustRest(-15)}>-15 秒</button>
+                  <button type="button" className="btn-flat tnum" style={{ minHeight: 54, fontSize: 17 }} onClick={() => adjustRest(15)}>+15 秒</button>
+                </div>
+                <button type="button" className="btn-flat is-mint" style={{ width: '100%', minHeight: 56, fontSize: 17 }} onClick={() => stopRest()}>
+                  結束休息・開始下一組
                 </button>
               </div>
-            </div>
-            <div style={{ textAlign: 'center', padding: '12px 0' }}>
-              <div style={{ fontSize: 15, fontWeight: 900, color: 'var(--ink-soft)' }}>第 {entry.logs.length} 組完成 · 組間休息倒數</div>
-              <div className="rest-big-clock tnum">{restText}</div>
-              <div className="rest-prog-track"><div className="rest-prog-fill" style={{ width: `${restPct}%` }} /></div>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingBottom: 8 }}>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
-                <button type="button" className="btn-flat tnum" style={{ minHeight: 54, fontSize: 17 }} onClick={() => adjustRest(-15)}>-15 秒</button>
-                <button type="button" className="btn-flat tnum" style={{ minHeight: 54, fontSize: 17 }} onClick={() => adjustRest(15)}>+15 秒</button>
-              </div>
-              <button type="button" className="btn-flat is-mint" style={{ width: '100%', minHeight: 56, fontSize: 17 }} onClick={() => stopRest()}>
-                結束休息・開始下一組
-              </button>
-            </div>
-          </div>
-        </div>
+            </>
+          )}
+        </BottomSheet>
       )}
 
       {/* Multi-exercise Switch Modal (>2 exercises, dimmed backdrop, no helper subtitle) */}

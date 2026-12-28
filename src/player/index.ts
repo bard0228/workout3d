@@ -25,6 +25,8 @@ export interface PlayerOptions {
   onFrame?: (frame: number) => void
   /** A click on the body: 1 is the first muscle, 0 is none. */
   onMuscle?: (muscle: number) => void
+  /** Fired when user manually rotates/zooms the 3D viewport. */
+  onUserOrbit?: () => void
 }
 
 const FOV = 6
@@ -106,6 +108,7 @@ export class ExercisePlayer {
     this.controls.addEventListener('start', () => {
       this.move = null
       this.controls.autoRotate = false
+      this.options.onUserOrbit?.()
     })
     this.controls.addEventListener('change', () => this.wake())
     this.size = new ResizeObserver(() => this.resize())
@@ -260,6 +263,16 @@ export class ExercisePlayer {
     this.accent.set(accent)
     this.scene.background = background === null ? null : new THREE.Color(background)
     this.repaint()
+    this.wake()
+  }
+
+  /** Smoothly return the camera to the default clip framing and resume auto-rotate. */
+  resetView() {
+    if (!this.loaded || !this.home) return
+    const guide = this.mistake && this.loaded.skin.clip.header.guides?.[this.mistake.id]
+    const targetView = guide ? this.view(guide) : this.home
+    this.controls.autoRotate = !still()
+    this.go(targetView)
     this.wake()
   }
 
