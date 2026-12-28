@@ -16,6 +16,7 @@ import {
   getFirestore,
   persistentLocalCache,
   persistentMultipleTabManager,
+  setDoc,
   writeBatch,
   type Firestore,
 } from 'firebase/firestore';
@@ -137,5 +138,47 @@ export async function pushCloudV2Data(
     await batch.commit();
     written += chunk.length;
     onProgress?.(written, ops.length);
+  }
+}
+
+/**
+ * Single-document background write for an explicit user mutation on an exercise.
+ * With persistentLocalCache enabled, offline writes are queued automatically and synced when back online.
+ */
+export async function pushCloudV2Exercise(uid: string, exercise: ExerciseV2): Promise<void> {
+  await setDoc(
+    doc(db, 'users', uid, 'v2_exercises', exercise.id),
+    cleanForFirestore(exercise) as unknown as Record<string, unknown>,
+    { merge: true }
+  );
+}
+
+/**
+ * Single-document background write for an explicit user mutation on a history entry.
+ * With persistentLocalCache enabled, offline writes are queued automatically and synced when back online.
+ */
+export async function pushCloudV2History(uid: string, entry: HistoryEntryV2): Promise<void> {
+  await setDoc(
+    doc(db, 'users', uid, 'v2_history', entry.id),
+    cleanForFirestore(entry) as unknown as Record<string, unknown>,
+    { merge: true }
+  );
+}
+
+/** Batch-write only changed exercises (e.g., after drag-reordering). */
+export async function pushCloudV2ExercisesBatch(uid: string, exercises: ExerciseV2[]): Promise<void> {
+  if (exercises.length === 0) return;
+  const CHUNK_SIZE = 400;
+  for (let i = 0; i < exercises.length; i += CHUNK_SIZE) {
+    const chunk = exercises.slice(i, i + CHUNK_SIZE);
+    const batch = writeBatch(db);
+    for (const ex of chunk) {
+      batch.set(
+        doc(db, 'users', uid, 'v2_exercises', ex.id),
+        cleanForFirestore(ex) as unknown as Record<string, unknown>,
+        { merge: true }
+      );
+    }
+    await batch.commit();
   }
 }

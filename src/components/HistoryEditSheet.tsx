@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import type { HistoryEntryV2, SetDataV2 } from '../types';
 import { formatShortDateZh } from '../lib/date';
+import { useBackHandler } from '../lib/backNav';
 import { BottomSheet } from './BottomSheet';
+import { SmartNumberInput } from './SmartNumberInput';
 
 interface HistoryEditSheetProps {
   entry: HistoryEntryV2;
@@ -14,6 +16,9 @@ export const HistoryEditSheet: React.FC<HistoryEditSheetProps> = ({ entry, onSav
   const [sets, setSets] = useState<SetDataV2[]>(() => entry.detailedSets.map(s => ({ ...s })));
   const [confirmDeleteEntry, setConfirmDeleteEntry] = useState(false);
   const [confirmDeleteSetIdx, setConfirmDeleteSetIdx] = useState<number | null>(null);
+
+  useBackHandler(confirmDeleteSetIdx !== null, () => setConfirmDeleteSetIdx(null));
+  useBackHandler(confirmDeleteEntry, () => setConfirmDeleteEntry(false));
 
   const updateSet = (idx: number, patch: Partial<SetDataV2>) => {
     setSets(prev => prev.map((item, i) => (i === idx ? { ...item, ...patch } : item)));
@@ -89,32 +94,26 @@ export const HistoryEditSheet: React.FC<HistoryEditSheetProps> = ({ entry, onSav
                   >
                     {s.isWarmup ? '熱' : `#${idx + 1}`}
                   </button>
-                  <input
-                    type="number"
-                    inputMode="decimal"
-                    step="0.5"
+                  <SmartNumberInput
+                    allowDecimal
                     className="he-mini-inp tnum"
                     aria-label={`第 ${idx + 1} 組重量`}
                     value={s.weight}
-                    onChange={e => updateSet(idx, { weight: Number(e.target.value) || 0 })}
+                    onValueChange={val => updateSet(idx, { weight: parseFloat(val) || 0 })}
                   />
-                  <input
-                    type="number"
-                    inputMode="numeric"
+                  <SmartNumberInput
                     className="he-mini-inp tnum"
                     aria-label={`第 ${idx + 1} 組次數`}
                     value={s.reps}
-                    onChange={e => updateSet(idx, { reps: Math.max(0, Number(e.target.value) || 0) })}
+                    onValueChange={val => updateSet(idx, { reps: Math.max(0, parseInt(val, 10) || 0) })}
                   />
-                  <input
-                    type="number"
-                    inputMode="numeric"
-                    min="0"
-                    max="5"
+                  <SmartNumberInput
+                    min={0}
+                    max={5}
                     className="he-mini-inp tnum"
                     aria-label={`第 ${idx + 1} 組 RIR`}
                     value={s.rir ?? 2}
-                    onChange={e => updateSet(idx, { rir: Math.max(0, Math.min(5, Number(e.target.value) || 0)) })}
+                    onValueChange={val => updateSet(idx, { rir: Math.max(0, Math.min(5, parseInt(val, 10) || 0)) })}
                   />
                   <button
                     type="button"

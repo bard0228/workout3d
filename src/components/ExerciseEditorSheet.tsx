@@ -3,8 +3,10 @@ import type { CategoryId, ExerciseV2, MuscleCategory, MuscleWeight, RecordMode }
 import { CATALOG_680, clipToMuscleWeights, getCatalogClip, has3DMuscleHotspot } from '../data/catalog';
 import { STANDARD_MUSCLES_22 } from '../lib/muscles';
 import { compressImage } from '../lib/imageUtils';
+import { useBackHandler } from '../lib/backNav';
 import { BottomSheet } from './BottomSheet';
 import { MonsterDropdown } from './MonsterDropdown';
+import { SmartNumberInput } from './SmartNumberInput';
 
 interface ExerciseEditorSheetProps {
   initialExercise?: ExerciseV2 | null;
@@ -38,6 +40,9 @@ export const ExerciseEditorSheet: React.FC<ExerciseEditorSheetProps> = ({
   const [musclePickerOpen, setMusclePickerOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [confirmRemoveMuscleIdx, setConfirmRemoveMuscleIdx] = useState<number | null>(null);
+
+  useBackHandler(confirmDelete, () => setConfirmDelete(false));
+  useBackHandler(confirmRemoveMuscleIdx !== null, () => setConfirmRemoveMuscleIdx(null));
 
   const selectedClip = useMemo(() => getCatalogClip(clipId), [clipId]);
 
@@ -112,14 +117,12 @@ export const ExerciseEditorSheet: React.FC<ExerciseEditorSheetProps> = ({
 
         <div style={{ fontSize: 13, fontWeight: 800, margin: '12px 0 6px' }}>預設組間休息時長（秒）</div>
         <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
-          <input
-            type="number"
-            inputMode="numeric"
+          <SmartNumberInput
             min={15}
-            step={15}
+            emptyFallback="90"
             className="field-input tnum"
             value={defaultRestSec}
-            onChange={e => setDefaultRestSec(Number(e.target.value) || 90)}
+            onValueChange={val => setDefaultRestSec(parseInt(val, 10) || 0)}
             style={{ width: 88, textAlign: 'center' }}
           />
           {[60, 90, 120, 180].map(sec => (

@@ -168,4 +168,121 @@ describe('workout3d core pure logic (T1 + T2)', () => {
     expect(csv).toContain('坐姿腿彎舉');
     expect(csv).toContain('65.8');
   });
+
+  it('handles Android gesture back with 1:1 depth-tracked history (never pushes inside popstate)', async () => {
+    const { BackNavManager } = await import('../src/lib/backNav');
+    const hist: unknown[] = [null];
+    let idx = 0;
+    let pushCalls = 0;
+    const mgr = new BackNavManager({
+      getState: () => hist[idx],
+      pushState: (st) => {
+        pushCalls++;
+        hist.splice(idx + 1);
+        hist.push(st);
+        idx = hist.length - 1;
+      },
+      replaceState: (st) => {
+        hist[idx] = st;
+      },
+      go: (delta) => {
+        idx = Math.max(0, Math.min(hist.length - 1, idx + delta));
+        mgr.handlePopState();
+      },
+    });
+
+    const events: string[] = [];
+    const unregSheet = mgr.register(() => events.push('close-sheet'));
+    const unregModal = mgr.register(() => events.push('close-modal'));
+    expect(mgr.size()).toBe(2);
+    expect(pushCalls).toBe(2); // 1 real history entry per layer
+    expect(idx).toBe(2);
+
+    // 1st back closes modal only (NO pushState during popstate!)
+    const pushesBeforeBack = pushCalls;
+    idx--;
+    expect(mgr.handlePopState()).toBe(true);
+    expect(pushCalls).toBe(pushesBeforeBack);
+    expect(events).toEqual(['close-modal']);
+    expect(mgr.size()).toBe(1);
+    expect(idx).toBe(1);
+
+    // 2nd back closes sheet only, landing cleanly at base depth 0 (NO app exit!)
+    idx--;
+    expect(mgr.handlePopState()).toBe(true);
+    expect(pushCalls).toBe(pushesBeforeBack);
+    expect(events).toEqual(['close-modal', 'close-sheet']);
+    expect(mgr.size()).toBe(0);
+    expect(idx).toBe(0);
+
+    unregModal();
+    unregSheet();
+    expect(mgr.size()).toBe(0);
+  });
+
+  it('gives default seed exercises updatedAt=0 so a brand-new device never overwrites newer cloud records', () => {
+    const mapped = buildMapped101Exercises();
+    expect(mapped.every(e => e.updatedAt === 0)).toBe(true);
+    expect(DEFAULT_EXERCISES.every(e => e.updatedAt === 0)).toBe(true);
+  });
+
+  it('sanitizes numeric inputs without leading zeros while allowing 0 and 0.x decimals', async () => {
+    const { sanitizeNumericInput } = await import('../src/components/SmartNumberInput');
+    expect(sanitizeNumericInput('045', false)).toBe('45');
+    expect(sanitizeNumericInput('0007', false)).toBe('7');
+    expect(sanitizeNumericInput('00', false)).toBe('0');
+    expect(sanitizeNumericInput('0', true)).toBe('0');
+    expect(sanitizeNumericInput('0.5', true)).toBe('0.5');
+    expect(sanitizeNumericInput('.5', true)).toBe('0.5');
+    expect(sanitizeNumericInput('00.25', true)).toBe('0.25');
+    expect(sanitizeNumericInput('045.5', true)).toBe('45.5');
+    expect(sanitizeNumericInput('', true)).toBe('');
+  });
+
+  it('remembers last exercise weight/reps/drop-set from history and defaults to 0 when no record exists', async () => {
+    const { getLastExerciseDefaults } = await import('../src/lib/workout');
+    const ex = DEFAULT_EXERCISES[0];
+    expect(getLastExerciseDefaults(ex, [])).toEqual({
+      weightInput: '0',
+      repsInput: '0',
+      dropWeightInput: '0',
+      dropRepsInput: '0',
+      isDropSet: false,
+      weightUnit: 'kg',
+      rir: 2,
+    });
+
+    const hist: HistoryEntryV2[] = [
+      {
+        id: 'old',
+        date: '2026-12-20',
+        exerciseId: ex.id,
+        exerciseName: ex.name,
+        category: ex.category,
+        updatedAt: 100,
+        detailedSets: [{ id: 's1', weight: 50, reps: 10, rir: 3, isDropSet: false, weightUnit: 'kg' }],
+      },
+      {
+        id: 'latest',
+        date: '2026-12-26',
+        exerciseId: ex.id,
+        exerciseName: ex.name,
+        category: ex.category,
+        updatedAt: 200,
+        detailedSets: [
+          { id: 's2', weight: 40, reps: 12, rir: 4, isWarmup: true, isDropSet: false, weightUnit: 'kg' },
+          { id: 's3', weight: 72.5, reps: 8, rir: 1, isDropSet: true, dropWeight: 50, dropReps: 10, weightUnit: 'kg' },
+        ],
+      },
+    ];
+    expect(getLastExerciseDefaults(ex, hist)).toEqual({
+      weightInput: '72.5',
+      repsInput: '8',
+      dropWeightInput: '50',
+      dropRepsInput: '10',
+      isDropSet: true,
+      weightUnit: 'kg',
+      rir: 1,
+    });
+  });
 });

@@ -5,12 +5,16 @@ import { buildDefaultHistory } from './data/defaultData';
 import { buildMapped101Exercises } from './data/catalog';
 import { loadActiveWorkout, loadExercises, loadHistory, saveActiveWorkout, saveExercises, saveHistory } from './lib/storage';
 import { ymdTaipei } from './lib/date';
-import { reorderExercisesByIds } from './lib/workout';
+import { getLastExerciseDefaults, getRecommendedCategory, reorderExercisesByIds } from './lib/workout';
+import { useBackHandler } from './lib/backNav';
 import type { MigrationResult } from './lib/migration';
 import {
   mergeByUpdatedAt,
   pullCloudV2Data,
   pushCloudV2Data,
+  pushCloudV2Exercise,
+  pushCloudV2ExercisesBatch,
+  pushCloudV2History,
   signInWithGoogle,
   signOutGoogle,
   subscribeAuthState,
@@ -26,18 +30,19 @@ import { SettingsView } from './components/SettingsView';
 
 type ViewName = 'home' | 'picker' | 'session' | 'stats' | 'settings';
 
-function createEntry(ex: ExerciseV2): ActiveExerciseEntryV2 {
+function createEntry(ex: ExerciseV2, history: HistoryEntryV2[]): ActiveExerciseEntryV2 {
+  const prev = getLastExerciseDefaults(ex, history);
   return {
     exerciseId: ex.id,
-    rir: 2,
+    rir: prev.rir,
     isWarmup: false,
-    isDropSet: false,
-    weightUnit: 'kg',
+    isDropSet: prev.isDropSet,
+    weightUnit: prev.weightUnit,
     isDuration: ex.mode === 'DURATION',
-    weightInput: ex.mode === 'DURATION' ? '0' : '65',
-    repsInput: ex.mode === 'DURATION' ? '45' : '8',
-    dropWeightInput: '45',
-    dropRepsInput: '10',
+    weightInput: prev.weightInput,
+    repsInput: prev.repsInput,
+    dropWeightInput: prev.dropWeightInput,
+    dropRepsInput: prev.dropRepsInput,
     logs: [],
     restEndAt: 0,
     restTotal: ex.defaultRestSec || 90,
@@ -57,6 +62,10 @@ export const App: React.FC = () => {
     return 'home';
   });
   const [statsTab, setStatsTab] = useState<StatsTab>('calendar');
+  const recommendedCat = useMemo(() => getRecommendedCategory(history, exercises) as CategoryId, [history, exercises]);
+  const [pickerCategory, setPickerCategory] = useState<CategoryId>('胸部');
+  const [pullingPicker, setPullingPicker] = useState(false);
+  const pullTimerRef = useRef<number | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [show3DSheet, setShow3DSheet] = useState(false);
   const [editingHistory, setEditingHistory] = useState<HistoryEntryV2 | null>(null);
@@ -179,6 +188,37 @@ export const App: React.FC = () => {
     return activeWorkout.order.some(id => (activeWorkout.entries[id]?.logs.length || 0) > 0);
   }, [activeWorkout]);
 
+  useEffect(() => () => { if (pullTimerRef.current) clearTimeout(pullTimerRef.current); }, []);
+
+  const handleEnterPickerFromMonster = () => {
+    if (pullingPicker) return;
+    setPickerCategory(recommendedCat);
+    const reduced = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduced) {
+      window.scrollTo(0, 0);
+      setView('picker');
+      return;
+    }
+    setPullingPicker(true);
+    if (pullTimerRef.current) clearTimeout(pullTimerRef.current);
+    pullTimerRef.current = window.setTimeout(() => {
+      window.scrollTo(0, 0);
+      setView('picker');
+      setPullingPicker(false);
+    }, 640);
+  };
+
+  const handleUpdateExercisePhoto = (exerciseId: string, photoDataUrl: string) => {
+    const ts = Date.now();
+    const target = latestRef.current.exercises.find(e => e.id === exerciseId);
+    const updated = target ? { ...target, photo: photoDataUrl, updatedAt: ts } : null;
+    setExercises(prev => prev.map(e => (e.id === exerciseId ? { ...e, photo: photoDataUrl, updatedAt: ts } : e)));
+    if (updated) {
+      queueBackgroundSync(() => pushCloudV2Exercise(user!.uid, updated));
+    }
+    showToast('已更新器材照片');
+  };
+
   const handleStartExercise = (exerciseId: string) => {
     const ex = exercises.find(e => e.id === exerciseId);
     if (!ex) return;
@@ -188,15 +228,20 @@ export const App: React.FC = () => {
         ? { ...prev, inSessionView: true }
         : { startedDate: ymdTaipei(), activeExerciseId: ex.id, entries: {}, order: [], inSessionView: true };
       const entries = { ...base.entries };
-      if (!entries[ex.id]) entries[ex.id] = createEntry(ex);
+      if (!entries[ex.id]) entries[ex.id] = createEntry(ex, latestRef.current.history);
       const order = base.order.includes(ex.id) ? base.order : [...base.order, ex.id];
       return { ...base, activeExerciseId: ex.id, entries, order, inSessionView: true };
     });
+    window.scrollTo(0, 0);
     setView('session');
   };
 
   const handleBackToPicker = () => {
     setShow3DSheet(false);
+    if (activeWorkout) {
+      const curEx = exercises.find(e => e.id === activeWorkout.activeExerciseId);
+      if (curEx) setPickerCategory(curEx.category);
+    }
     setActiveWorkout(prev => {
       if (!prev) return null;
       const curId = prev.activeExerciseId;
@@ -220,6 +265,17 @@ export const App: React.FC = () => {
     setView('session');
   };
 
+  const queueBackgroundSync = (task: () => Promise<void>) => {
+    if (!user?.uid) return;
+    task()
+      .then(() => {
+        setSyncStatus('已自動同步至雲端 Firestore v2_*');
+      })
+      .catch((err) => {
+        setSyncStatus(err instanceof Error ? `離線排隊／待同步：${err.message}` : '離線排隊／待同步');
+      });
+  };
+
   const handleFinishExercise = () => {
     setShow3DSheet(false);
     if (!activeWorkout) { setView('picker'); return; }
@@ -238,6 +294,7 @@ export const App: React.FC = () => {
         updatedAt: Date.now(),
       };
       setHistory(prev => [newHist, ...prev]);
+      queueBackgroundSync(() => pushCloudV2History(user!.uid, newHist));
     }
 
     const nextEntries = { ...activeWorkout.entries };
@@ -259,47 +316,70 @@ export const App: React.FC = () => {
     }
 
     setActiveWorkout(null);
+    if (curEx) setPickerCategory(curEx.category);
     if (curEx && curEntry?.logs.length) showToast(`已存檔「${curEx.name}」至今日紀錄`);
     setView('picker');
   };
 
   const handleSaveExercise = (saved: ExerciseV2) => {
+    const stamped: ExerciseV2 = { ...saved, updatedAt: Date.now() };
     setExercises(prev => {
-      const exists = prev.some(e => e.id === saved.id);
-      if (exists) return prev.map(e => (e.id === saved.id ? saved : e));
-      return [saved, ...prev];
+      const exists = prev.some(e => e.id === stamped.id);
+      if (exists) return prev.map(e => (e.id === stamped.id ? stamped : e));
+      return [stamped, ...prev];
     });
+    queueBackgroundSync(() => pushCloudV2Exercise(user!.uid, stamped));
     setEditorState(s => ({ ...s, open: false }));
-    showToast(`已儲存「${saved.name}」`);
+    showToast(`已儲存「${stamped.name}」`);
   };
 
   const handleDeleteExercise = (exerciseId: string) => {
     const target = exercises.find(e => e.id === exerciseId);
-    setExercises(prev => prev.map(e => (e.id === exerciseId ? { ...e, deletedAt: Date.now(), updatedAt: Date.now() } : e)));
+    const ts = Date.now();
+    const softDeleted = target ? { ...target, deletedAt: ts, updatedAt: ts } : null;
+    setExercises(prev => prev.map(e => (e.id === exerciseId ? { ...e, deletedAt: ts, updatedAt: ts } : e)));
+    if (softDeleted) {
+      queueBackgroundSync(() => pushCloudV2Exercise(user!.uid, softDeleted));
+    }
     setEditorState(s => ({ ...s, open: false }));
     if (target) showToast(`已刪除「${target.name}」`);
   };
 
   const handleReorderExercises = (orderedVisibleIds: string[]) => {
-    setExercises(prev => reorderExercisesByIds(prev, orderedVisibleIds));
+    const visibleSet = new Set(orderedVisibleIds);
+    const nextList = reorderExercisesByIds(latestRef.current.exercises, orderedVisibleIds);
+    setExercises(nextList);
+    const changed = nextList.filter(e => visibleSet.has(e.id));
+    if (changed.length > 0) {
+      queueBackgroundSync(() => pushCloudV2ExercisesBatch(user!.uid, changed));
+    }
     showToast('已更新動作順序');
   };
 
   const handleSaveHistory = (updated: HistoryEntryV2) => {
-    setHistory(prev => prev.map(h => (h.id === updated.id ? updated : h)));
+    const stamped: HistoryEntryV2 = { ...updated, updatedAt: Date.now() };
+    setHistory(prev => prev.map(h => (h.id === stamped.id ? stamped : h)));
+    queueBackgroundSync(() => pushCloudV2History(user!.uid, stamped));
     setEditingHistory(null);
-    showToast(`已更新「${updated.exerciseName}」紀錄`);
+    showToast(`已更新「${stamped.exerciseName}」紀錄`);
   };
 
   const handleDeleteHistory = (historyId: string) => {
     const target = history.find(h => h.id === historyId);
-    setHistory(prev => prev.map(h => (h.id === historyId ? { ...h, deletedAt: Date.now(), updatedAt: Date.now() } : h)));
+    const ts = Date.now();
+    const softDeleted = target ? { ...target, deletedAt: ts, updatedAt: ts } : null;
+    setHistory(prev => prev.map(h => (h.id === historyId ? { ...h, deletedAt: ts, updatedAt: ts } : h)));
+    if (softDeleted) {
+      queueBackgroundSync(() => pushCloudV2History(user!.uid, softDeleted));
+    }
     setEditingHistory(null);
     if (target) showToast(`已刪除「${target.exerciseName}」紀錄`);
   };
 
   const handleAddHistory = (newEntry: HistoryEntryV2) => {
-    setHistory(prev => [newEntry, ...prev]);
+    const stamped: HistoryEntryV2 = { ...newEntry, updatedAt: Date.now() };
+    setHistory(prev => [stamped, ...prev]);
+    queueBackgroundSync(() => pushCloudV2History(user!.uid, stamped));
   };
 
   const activeEx = activeWorkout ? exercises.find(e => e.id === activeWorkout.activeExerciseId) : undefined;
@@ -335,28 +415,67 @@ export const App: React.FC = () => {
       .filter((x): x is { exercise: ExerciseV2; setsCount: number } => x !== null);
   }, [activeWorkout, exercises]);
 
+  // Android hardware/gesture back navigation for top-level views
+  useBackHandler(view === 'picker', () => setView('home'));
+  useBackHandler(view === 'stats', () => setView('home'));
+  useBackHandler(view === 'settings', () => setView('home'));
+  useBackHandler(view === 'session', handleBackToPicker);
+
   return (
     <div id="app-shell">
       {view === 'home' && (
         <HomeView
           exercises={exercises}
           history={history}
-          onEnterPicker={() => setView('picker')}
+          isPullingPicker={pullingPicker}
+          onEnterPicker={handleEnterPickerFromMonster}
           onOpenStats={tab => { setStatsTab(tab); setView('stats'); }}
           onOpenSettings={() => setView('settings')}
           onEditHistory={entry => setEditingHistory(entry)}
         />
       )}
 
+      {pullingPicker && view === 'home' && (
+        <div className="picker-pull-overlay" id="picker-pull-overlay" aria-hidden="true">
+          <div className="picker-pull-sheet">
+            <div className="picker-pull-hands">
+              <svg width="86" height="58" viewBox="0 0 86 58" fill="none" style={{ overflow: 'visible' }}>
+                <path d="M10 4 C10 2, 76 2, 76 4 L78 26 C78 38, 69 44, 63 38 L61 28 C61 44, 51 50, 45 43 L43 30 C43 46, 33 50, 27 43 L25 30 C25 42, 14 44, 10 34 Z" fill="#67c5aa" stroke="#1d2430" strokeWidth="4" strokeLinejoin="round" />
+                <path d="M26 14 L26 24 M44 14 L44 26 M62 14 L62 24" stroke="#286e5a" strokeWidth="3" strokeLinecap="round" />
+              </svg>
+              <svg width="86" height="58" viewBox="0 0 86 58" fill="none" style={{ overflow: 'visible', transform: 'scaleX(-1)' }}>
+                <path d="M10 4 C10 2, 76 2, 76 4 L78 26 C78 38, 69 44, 63 38 L61 28 C61 44, 51 50, 45 43 L43 30 C43 46, 33 50, 27 43 L25 30 C25 42, 14 44, 10 34 Z" fill="#67c5aa" stroke="#1d2430" strokeWidth="4" strokeLinejoin="round" />
+                <path d="M26 14 L26 24 M44 14 L44 26 M62 14 L62 24" stroke="#286e5a" strokeWidth="3" strokeLinecap="round" />
+              </svg>
+            </div>
+            <ExercisePickerView
+              exercises={exercises}
+              initialCategory={pickerCategory}
+              hasActiveLoggedSets={hasActiveLoggedSets}
+              isTransitionPreview
+              onBackHome={() => {}}
+              onStartExercise={() => {}}
+              onResumeTraining={() => {}}
+              onAddExercise={() => {}}
+              onEditExercise={() => {}}
+              onUpdateExercisePhoto={() => {}}
+              onReorderExercises={() => {}}
+            />
+          </div>
+        </div>
+      )}
+
       {view === 'picker' && (
         <ExercisePickerView
           exercises={exercises}
+          initialCategory={pickerCategory}
           hasActiveLoggedSets={hasActiveLoggedSets}
           onBackHome={() => setView('home')}
           onStartExercise={handleStartExercise}
           onResumeTraining={handleResumeTraining}
           onAddExercise={cat => setEditorState({ open: true, exercise: null, defaultCat: cat })}
           onEditExercise={ex => setEditorState({ open: true, exercise: ex, defaultCat: ex.category })}
+          onUpdateExercisePhoto={handleUpdateExercisePhoto}
           onReorderExercises={handleReorderExercises}
         />
       )}

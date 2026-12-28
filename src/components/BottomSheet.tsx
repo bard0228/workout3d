@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useBackHandler } from '../lib/backNav';
 
 interface BottomSheetProps {
   id?: string;
@@ -28,6 +29,8 @@ export const BottomSheet: React.FC<BottomSheetProps> = ({ id, isRest = false, on
       onCloseRef.current();
     }, 240);
   }, []);
+
+  useBackHandler(true, finishClose);
 
   useEffect(() => {
     const raf = requestAnimationFrame(() => setOpen(true));

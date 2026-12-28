@@ -114,3 +114,69 @@ export const reorderExercisesByIds = <T extends { id: string; sortOrder?: number
     }));
 };
 
+export interface LastExerciseDefaults {
+  weightInput: string;
+  repsInput: string;
+  dropWeightInput: string;
+  dropRepsInput: string;
+  isDropSet: boolean;
+  weightUnit: WeightUnit;
+  rir: number;
+}
+
+/**
+ * Returns the weight, reps, and drop-set defaults from the most recent non-deleted
+ * history entry for `exercise`. Falls back to all `'0'` when no prior record exists.
+ */
+export function getLastExerciseDefaults(
+  exercise: { id: string; name: string },
+  history: {
+    exerciseId: string;
+    exerciseName: string;
+    date: string;
+    updatedAt?: number;
+    deletedAt?: number | null;
+    detailedSets: SetDataV2[];
+  }[]
+): LastExerciseDefaults {
+  const nameKey = exercise.name.trim();
+  const matched = history
+    .filter(
+      h =>
+        !h.deletedAt &&
+        h.detailedSets.length > 0 &&
+        (h.exerciseId === exercise.id || h.exerciseName.trim() === nameKey)
+    )
+    .sort((a, b) => b.date.localeCompare(a.date) || (b.updatedAt || 0) - (a.updatedAt || 0));
+
+  if (matched.length === 0) {
+    return {
+      weightInput: '0',
+      repsInput: '0',
+      dropWeightInput: '0',
+      dropRepsInput: '0',
+      isDropSet: false,
+      weightUnit: 'kg',
+      rir: 2,
+    };
+  }
+
+  const latestSets = matched[0].detailedSets;
+  const workingSets = latestSets.filter(s => !s.isWarmup);
+  const refSet = (workingSets.length > 0 ? workingSets : latestSets)[
+    (workingSets.length > 0 ? workingSets : latestSets).length - 1
+  ];
+  const dropSets = latestSets.filter(s => s.isDropSet);
+  const lastDrop = dropSets.length > 0 ? dropSets[dropSets.length - 1] : null;
+
+  return {
+    weightInput: String(refSet.weight ?? 0),
+    repsInput: String(refSet.reps ?? 0),
+    dropWeightInput: String(lastDrop?.dropWeight ?? 0),
+    dropRepsInput: String(lastDrop?.dropReps ?? 0),
+    isDropSet: Boolean(refSet.isDropSet),
+    weightUnit: refSet.weightUnit || 'kg',
+    rir: typeof refSet.rir === 'number' ? refSet.rir : 2,
+  };
+}
+

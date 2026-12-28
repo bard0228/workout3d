@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import type { User } from 'firebase/auth';
 import type { ExerciseV2, HistoryEntryV2 } from '../types';
 import { ymdTaipei } from '../lib/date';
+import { useBackHandler } from '../lib/backNav';
 import {
   buildHistoryCsv,
   buildV2BackupJson,
@@ -51,6 +52,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const fileRef = useRef<HTMLInputElement | null>(null);
   const [pendingImport, setPendingImport] = useState<MigrationResult | null>(null);
   const [importing, setImporting] = useState(false);
+
+  useBackHandler(Boolean(pendingImport) && !importing, () => setPendingImport(null));
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

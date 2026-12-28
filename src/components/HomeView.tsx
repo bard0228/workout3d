@@ -8,6 +8,7 @@ import { MonsterStage } from './MonsterStage';
 interface HomeViewProps {
   exercises: ExerciseV2[];
   history: HistoryEntryV2[];
+  isPullingPicker?: boolean;
   onEnterPicker: () => void;
   onOpenStats: (tab: 'trend' | 'calendar') => void;
   onOpenSettings: () => void;
@@ -26,6 +27,7 @@ function conciseSummary(sets: SetDataV2[]): string {
 export const HomeView: React.FC<HomeViewProps> = ({
   exercises,
   history,
+  isPullingPicker = false,
   onEnterPicker,
   onOpenStats,
   onOpenSettings,
@@ -187,7 +189,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </div>
       </main>
 
-      <MonsterStage pose={monsterPose} recommendedCategory={recommendedCat} onEnterPicker={onEnterPicker} />
+      <MonsterStage pose={isPullingPicker ? 'pull' : monsterPose} recommendedCategory={recommendedCat} onEnterPicker={onEnterPicker} />
     </div>
   );
 };

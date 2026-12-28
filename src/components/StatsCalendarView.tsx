@@ -7,6 +7,7 @@ import { isStagnant, setE1RMkg } from '../lib/stats';
 import { calculateTotalVolume } from '../lib/workout';
 import { BottomSheet } from './BottomSheet';
 import { MonsterDropdown } from './MonsterDropdown';
+import { SmartNumberInput } from './SmartNumberInput';
 
 export type StatsTab = 'trend' | 'calendar';
 type TrendMetric = 'e1RM' | 'max' | 'vol';
@@ -675,15 +676,15 @@ export const StatsCalendarView: React.FC<StatsCalendarViewProps> = ({
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 8, marginTop: 12 }}>
                 <div>
                   <div style={{ fontSize: 12, fontWeight: 800, marginBottom: 4 }}>重量 (kg)</div>
-                  <input type="number" inputMode="decimal" className="field-input tnum" value={bfWeight} onChange={e => setBfWeight(e.target.value)} />
+                  <SmartNumberInput allowDecimal className="field-input tnum" value={bfWeight} onValueChange={setBfWeight} />
                 </div>
                 <div>
                   <div style={{ fontSize: 12, fontWeight: 800, marginBottom: 4 }}>次數</div>
-                  <input type="number" inputMode="numeric" className="field-input tnum" value={bfReps} onChange={e => setBfReps(e.target.value)} />
+                  <SmartNumberInput className="field-input tnum" value={bfReps} onValueChange={setBfReps} />
                 </div>
                 <div>
                   <div style={{ fontSize: 12, fontWeight: 800, marginBottom: 4 }}>組數</div>
-                  <input type="number" inputMode="numeric" className="field-input tnum" value={bfSetsCount} onChange={e => setBfSetsCount(e.target.value)} />
+                  <SmartNumberInput min={1} emptyFallback="1" className="field-input tnum" value={bfSetsCount} onValueChange={setBfSetsCount} />
                 </div>
               </div>
 

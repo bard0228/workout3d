@@ -2,7 +2,7 @@ export type CategoryId = '全部' | '胸部' | '背部' | '腿部' | '肩膀' | 
 export type MuscleCategory = Exclude<CategoryId, '全部'>;
 export type RecordMode = 'REPS' | 'DURATION';
 export type WeightUnit = 'kg' | 'lb';
-export type MonsterPose = 'idle' | 'back' | 'chest' | 'arms' | 'shoulders' | 'legs' | 'other';
+export type MonsterPose = 'idle' | 'back' | 'chest' | 'arms' | 'shoulders' | 'legs' | 'other' | 'pull';
 
 export interface MuscleWeight {
   id: string;

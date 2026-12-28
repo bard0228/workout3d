@@ -24,7 +24,7 @@ export const CLIP_OPTIONS = [
   { id: 'machine-45-degree-back-extension', label: '羅馬椅挺身 (machine-45-degree-back-extension)' },
 ];
 
-const nowTs = Date.now();
+const nowTs = 0;
 
 export const DEFAULT_EXERCISES: ExerciseV2[] = [
   {

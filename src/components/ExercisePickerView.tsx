@@ -1,40 +1,63 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Sortable from 'sortablejs';
 import type { CategoryId, ExerciseV2 } from '../types';
 import { FOLDERS } from '../data/defaultData';
+import { compressImage } from '../lib/imageUtils';
+import { useBackHandler } from '../lib/backNav';
 
 interface ExercisePickerViewProps {
   exercises: ExerciseV2[];
+  initialCategory: CategoryId;
   hasActiveLoggedSets: boolean;
+  isTransitionPreview?: boolean;
   onBackHome: () => void;
   onStartExercise: (exerciseId: string) => void;
   onResumeTraining: () => void;
   onAddExercise: (cat: CategoryId) => void;
   onEditExercise: (exercise: ExerciseV2) => void;
+  onUpdateExercisePhoto: (exerciseId: string, photoDataUrl: string) => void;
   onReorderExercises: (orderedVisibleIds: string[]) => void;
 }
 
 export const ExercisePickerView: React.FC<ExercisePickerViewProps> = ({
   exercises,
+  initialCategory,
   hasActiveLoggedSets,
+  isTransitionPreview = false,
   onBackHome,
   onStartExercise,
   onResumeTraining,
   onAddExercise,
   onEditExercise,
+  onUpdateExercisePhoto,
   onReorderExercises,
 }) => {
-  const [activeCat, setActiveCat] = useState<CategoryId>('胸部');
+  const initialFolder = FOLDERS.find(f => f.id === initialCategory) || FOLDERS[1];
+  const [activeCat, setActiveCat] = useState<CategoryId>(initialFolder.id);
   const [search, setSearch] = useState('');
   const [confirmEx, setConfirmEx] = useState<ExerciseV2 | null>(null);
-  const [bannerBg, setBannerBg] = useState('#ff9c87');
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [bannerBg, setBannerBg] = useState(initialFolder.color);
   const [dyeKey, setDyeKey] = useState(0);
-  const [dyeColor, setDyeColor] = useState('#ff9c87');
+  const [dyeColor, setDyeColor] = useState(initialFolder.color);
   const [dyeX, setDyeX] = useState('24%');
+
+  useBackHandler(!isTransitionPreview && Boolean(confirmEx), () => setConfirmEx(null));
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const photoInputRef = useRef<HTMLInputElement | null>(null);
   const bannerRef = useRef<HTMLDivElement | null>(null);
   const tabsRef = useRef<HTMLDivElement | null>(null);
   const listRef = useRef<HTMLDivElement | null>(null);
   const dyeTimerRef = useRef<number | null>(null);
+
+  // Always start at the very top when entering ExercisePickerView
+  useLayoutEffect(() => {
+    if (isTransitionPreview) return;
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
+    if (rootRef.current) rootRef.current.scrollTop = 0;
+  }, [isTransitionPreview]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -59,7 +82,20 @@ export const ExercisePickerView: React.FC<ExercisePickerViewProps> = ({
       animation: 180,
       handle: '.ex-drag-handle',
       ghostClass: 'ex-row-ghost',
+      chosenClass: 'ex-row-chosen',
+      delay: 420,
+      delayOnTouchOnly: false,
+      touchStartThreshold: 8,
       forceFallback: false,
+      onChoose: () => {
+        if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+          try {
+            navigator.vibrate(20);
+          } catch {
+            // ignore
+          }
+        }
+      },
       onEnd: (evt) => {
         const { oldIndex, newIndex, item, from } = evt;
         if (oldIndex == null || newIndex == null || oldIndex === newIndex) return;
@@ -101,8 +137,22 @@ export const ExercisePickerView: React.FC<ExercisePickerViewProps> = ({
     dyeTimerRef.current = window.setTimeout(() => setBannerBg(folder.color), 540);
   };
 
+  const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file || !confirmEx) return;
+    setUploadingPhoto(true);
+    try {
+      const compressed = await compressImage(file);
+      onUpdateExercisePhoto(confirmEx.id, compressed);
+      setConfirmEx(prev => (prev ? { ...prev, photo: compressed } : null));
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
+
   return (
-    <div id="view-picker">
+    <div id="view-picker" ref={rootRef}>
       <header className="top-bar" style={{ ['--hdr-bg' as string]: 'var(--mint)' }}>
         <button type="button" className="btn-flat icon-only" aria-label="返回首頁" onClick={onBackHome}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6" /></svg>
@@ -154,7 +204,7 @@ export const ExercisePickerView: React.FC<ExercisePickerViewProps> = ({
             )}
             <span style={{ fontSize: 16, fontWeight: 900 }}>{activeCat}資料夾</span>
             <span className="tnum" style={{ fontSize: 13, fontWeight: 800 }}>
-              {filtered.length} 個動作{canDrag ? ' · 拖曳排序' : ''}
+              {filtered.length} 個動作{canDrag ? ' · 長按排序' : ''}
             </span>
           </div>
 
@@ -162,7 +212,7 @@ export const ExercisePickerView: React.FC<ExercisePickerViewProps> = ({
             {filtered.map(ex => (
               <div key={ex.id} className="ex-row-card" data-id={ex.id}>
                 {canDrag && (
-                  <div className="ex-drag-handle" aria-label={`拖曳調整 ${ex.name} 順序`} title="按住拖曳排序">
+                  <div className="ex-drag-handle" aria-label={`長按拖曳調整 ${ex.name} 順序`} title="長按拖曳排序">
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
                       <circle cx="9" cy="6" r="2" />
                       <circle cx="15" cy="6" r="2" />
@@ -217,16 +267,31 @@ export const ExercisePickerView: React.FC<ExercisePickerViewProps> = ({
           <div className="sheet-scrim" onClick={() => setConfirmEx(null)} />
           <div className="modal-box">
             <div style={{ fontSize: 17, fontWeight: 900, marginBottom: 10 }}>{confirmEx.name}</div>
-            <div className="ex-photo-preview">
-              {confirmEx.photo ? (
+            <input
+              ref={photoInputRef}
+              type="file"
+              accept="image/*"
+              style={{ display: 'none' }}
+              onChange={handlePhotoUpload}
+            />
+            {confirmEx.photo ? (
+              <div className="ex-photo-preview">
                 <img src={confirmEx.photo} alt={`${confirmEx.name} 器材照片`} />
-              ) : (
-                <>
-                  <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#1d2430" strokeWidth="2.2"><rect x="3" y="5" width="18" height="14" rx="3" /><circle cx="12" cy="12" r="3" /></svg>
-                  <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--ink-soft)' }}>尚未上傳器材照片</span>
-                </>
-              )}
-            </div>
+              </div>
+            ) : (
+              <button
+                type="button"
+                className="ex-photo-preview ex-photo-upload-btn"
+                id="btn-confirm-upload-photo"
+                disabled={uploadingPhoto}
+                onClick={() => photoInputRef.current?.click()}
+              >
+                <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#1d2430" strokeWidth="2.2"><rect x="3" y="5" width="18" height="14" rx="3" /><circle cx="12" cy="12" r="3" /></svg>
+                <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--ink-soft)' }}>
+                  {uploadingPhoto ? '照片處理中...' : '尚未上傳器材照片 · 點此上傳'}
+                </span>
+              </button>
+            )}
             <div style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 14 }}>
               {confirmEx.muscles.map(m => `${m.label} ${m.share}`).join(' · ')} · 預設{confirmEx.mode === 'DURATION' ? '時長' : '次數'}模式
             </div>

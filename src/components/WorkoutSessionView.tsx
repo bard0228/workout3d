@@ -2,7 +2,9 @@ import React, { useEffect, useState } from 'react';
 import type { ActiveExerciseEntryV2, ExerciseV2, SetDataV2 } from '../types';
 import { calculateTotalVolume } from '../lib/workout';
 import { RIR_OPTIONS, rirLabel } from '../lib/rir';
+import { useBackHandler } from '../lib/backNav';
 import { BottomSheet } from './BottomSheet';
+import { SmartNumberInput } from './SmartNumberInput';
 
 interface WorkoutSessionViewProps {
   exercise: ExerciseV2;
@@ -30,6 +32,9 @@ export const WorkoutSessionView: React.FC<WorkoutSessionViewProps> = ({
   const [now, setNow] = useState(() => Date.now());
   const [switchModalOpen, setSwitchModalOpen] = useState(false);
   const [confirmDelIdx, setConfirmDelIdx] = useState<number | null>(null);
+
+  useBackHandler(switchModalOpen, () => setSwitchModalOpen(false));
+  useBackHandler(confirmDelIdx !== null, () => setConfirmDelIdx(null));
 
   const restRemaining = entry.restEndAt > now ? Math.max(0, Math.ceil((entry.restEndAt - now) / 1000)) : 0;
   const isResting = restRemaining > 0;
@@ -144,28 +149,28 @@ export const WorkoutSessionView: React.FC<WorkoutSessionViewProps> = ({
           </button>
         </div>
 
+        <div className="session-set-indicator">
+          <span className="session-set-badge tnum" id="session-current-set">第 {entry.logs.length + 1} 組</span>
+        </div>
+
         <div className="dial-grid">
           <label className="dial-card">
             <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--ink-soft)' }}>重量 ({entry.weightUnit})</span>
-            <input
-              type="number"
-              inputMode="decimal"
-              step="0.5"
-              min="0"
+            <SmartNumberInput
+              allowDecimal
+              min={0}
               className="num-input-big tnum"
               value={entry.weightInput}
-              onChange={e => onUpdateEntry(p => ({ ...p, weightInput: e.target.value }))}
+              onValueChange={val => onUpdateEntry(p => ({ ...p, weightInput: val }))}
             />
           </label>
           <label className="dial-card">
             <span style={{ fontSize: 13, fontWeight: 800, color: 'var(--ink-soft)' }}>{entry.isDuration ? '秒數' : '次數'}</span>
-            <input
-              type="number"
-              inputMode="numeric"
-              min="1"
+            <SmartNumberInput
+              min={0}
               className="num-input-big tnum"
               value={entry.repsInput}
-              onChange={e => onUpdateEntry(p => ({ ...p, repsInput: e.target.value }))}
+              onValueChange={val => onUpdateEntry(p => ({ ...p, repsInput: val }))}
             />
           </label>
         </div>
@@ -175,8 +180,8 @@ export const WorkoutSessionView: React.FC<WorkoutSessionViewProps> = ({
             <div className="comic-card" style={{ background: 'var(--coral-light)', padding: '12px 14px' }}>
               <div style={{ fontSize: 13, fontWeight: 900, marginBottom: 8 }}>遞減接續重量與次數</div>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-                <input type="number" inputMode="decimal" className="field-input tnum" value={entry.dropWeightInput} onChange={e => onUpdateEntry(p => ({ ...p, dropWeightInput: e.target.value }))} placeholder="遞減重量" />
-                <input type="number" inputMode="numeric" className="field-input tnum" value={entry.dropRepsInput} onChange={e => onUpdateEntry(p => ({ ...p, dropRepsInput: e.target.value }))} placeholder="遞減次數" />
+                <SmartNumberInput allowDecimal min={0} className="field-input tnum" value={entry.dropWeightInput} onValueChange={val => onUpdateEntry(p => ({ ...p, dropWeightInput: val }))} placeholder="遞減重量" />
+                <SmartNumberInput min={0} className="field-input tnum" value={entry.dropRepsInput} onValueChange={val => onUpdateEntry(p => ({ ...p, dropRepsInput: val }))} placeholder="遞減次數" />
               </div>
             </div>
           </div>
@@ -219,35 +224,32 @@ export const WorkoutSessionView: React.FC<WorkoutSessionViewProps> = ({
                 {entry.logs.map((l, idx) => (
                   <div key={l.id} className="he-set-row" style={{ background: l.isWarmup ? 'var(--butter-light)' : 'var(--mint-light)' }}>
                     <span className="tnum" style={{ fontSize: 12, fontWeight: 900, textAlign: 'center' }}>{l.isWarmup ? '熱身' : `#${idx + 1}`}</span>
-                    <input
-                      type="number"
-                      inputMode="decimal"
+                    <SmartNumberInput
+                      allowDecimal
+                      min={0}
                       className="he-mini-inp tnum"
                       value={l.weight}
-                      onChange={e => {
-                        const val = Number(e.target.value) || 0;
+                      onValueChange={raw => {
+                        const val = parseFloat(raw) || 0;
                         onUpdateEntry(p => ({ ...p, logs: p.logs.map((item, i) => i === idx ? { ...item, weight: val } : item) }));
                       }}
                     />
-                    <input
-                      type="number"
-                      inputMode="numeric"
+                    <SmartNumberInput
+                      min={0}
                       className="he-mini-inp tnum"
                       value={l.reps}
-                      onChange={e => {
-                        const val = Number(e.target.value) || 0;
+                      onValueChange={raw => {
+                        const val = parseInt(raw, 10) || 0;
                         onUpdateEntry(p => ({ ...p, logs: p.logs.map((item, i) => i === idx ? { ...item, reps: val } : item) }));
                       }}
                     />
-                    <input
-                      type="number"
-                      inputMode="numeric"
-                      min="0"
-                      max="5"
+                    <SmartNumberInput
+                      min={0}
+                      max={5}
                       className="he-mini-inp tnum"
                       value={l.rir ?? 2}
-                      onChange={e => {
-                        const val = Number(e.target.value) || 0;
+                      onValueChange={raw => {
+                        const val = Math.max(0, Math.min(5, parseInt(raw, 10) || 0));
                         onUpdateEntry(p => ({ ...p, logs: p.logs.map((item, i) => i === idx ? { ...item, rir: val } : item) }));
                       }}
                     />

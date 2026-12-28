@@ -1,0 +1,186 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Project: iron-ledger-bard (shared by legacy `workout` and `workout3d`)
+    //
+    // Legacy collections (preserved verbatim for `workout` compatibility):
+    //   - /users/{userId}
+    //   - /users/{userId}/exercises/{exerciseId}
+    //   - /users/{userId}/combos/{comboId}
+    //   - /users/{userId}/history/{entryId}
+    //
+    // Isolated v2 collections for `workout3d`:
+    //
+    // Collection: /users/{userId}/v2_exercises/{exerciseId}
+    // Fields:
+    //   - id: string (required, immutable, matches doc ID, 1..128 chars)
+    //   - name: string (required, 1..100 chars)
+    //   - category: string (required, '胸部'|'背部'|'腿部'|'肩膀'|'手臂'|'其他')
+    //   - mode: string (required, 'REPS'|'DURATION')
+    //   - defaultRestSec: number (required, 0..3600)
+    //   - clipId: string (required, 0..128 chars)
+    //   - mistakeLabel: string (optional, 0..200 chars)
+    //   - muscles: list (required, max 20 items)
+    //   - photo: string (optional, max 600000 chars, e.g. base64 data URL)
+    //   - sortOrder: number (optional, -100000..1000000)
+    //   - updatedAt: number (required, >= 0, epoch ms)
+    //   - deletedAt: number | null (optional, >= 0 when number)
+    //
+    // Collection: /users/{userId}/v2_history/{entryId}
+    // Fields:
+    //   - id: string (required, immutable, matches doc ID, 1..128 chars)
+    //   - date: string (required, YYYY-MM-DD in Asia/Taipei)
+    //   - exerciseId: string (required, 1..128 chars)
+    //   - exerciseName: string (required, 1..100 chars)
+    //   - category: string (required, '胸部'|'背部'|'腿部'|'肩膀'|'手臂'|'其他')
+    //   - detailedSets: list (required, max 100 items)
+    //   - updatedAt: number (required, >= 0, epoch ms)
+    //   - deletedAt: number | null (optional, >= 0 when number)
+    //
+    // ===============================================================
+
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Is the user authenticated and accessing their own resource?
+    function isOwner(userId) {
+      return request.auth != null && request.auth.uid == userId && request.auth.token.email == "qseft951753@gmail.com" && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidMuscleCategory(category) {
+      return category in ['胸部', '背部', '腿部', '肩膀', '手臂', '其他'];
+    }
+
+    function isValidDeletedAt(data) {
+      return !('deletedAt' in data) ||
+             data.deletedAt == null ||
+             (data.deletedAt is number && data.deletedAt >= 0);
+    }
+
+    // ===============================================================
+    // Domain Validators (used in both create and update)
+    // ===============================================================
+
+    function isValidExerciseV2(data, exerciseId) {
+      let allowedKeys = [
+        'id', 'name', 'category', 'mode', 'defaultRestSec', 'clipId',
+        'mistakeLabel', 'muscles', 'photo', 'sortOrder', 'updatedAt', 'deletedAt'
+      ];
+      let requiredKeys = [
+        'id', 'name', 'category', 'mode', 'defaultRestSec', 'clipId',
+        'muscles', 'updatedAt'
+      ];
+      return data.keys().hasAll(requiredKeys) &&
+             data.keys().hasOnly(allowedKeys) &&
+             data.id is string &&
+             data.id == exerciseId &&
+             data.id.size() > 0 &&
+             data.id.size() <= 128 &&
+             data.name is string &&
+             data.name.size() > 0 &&
+             data.name.size() <= 100 &&
+             isValidMuscleCategory(data.category) &&
+             data.mode in ['REPS', 'DURATION'] &&
+             data.defaultRestSec is number &&
+             data.defaultRestSec >= 0 &&
+             data.defaultRestSec <= 3600 &&
+             data.clipId is string &&
+             data.clipId.size() <= 128 &&
+             (!('mistakeLabel' in data) || (data.mistakeLabel is string && data.mistakeLabel.size() <= 200)) &&
+             data.muscles is list &&
+             data.muscles.size() <= 20 &&
+             (!('photo' in data) || (data.photo is string && data.photo.size() <= 600000)) &&
+             (!('sortOrder' in data) || (data.sortOrder is number && data.sortOrder >= -100000 && data.sortOrder <= 1000000)) &&
+             data.updatedAt is number &&
+             data.updatedAt >= 0 &&
+             isValidDeletedAt(data);
+    }
+
+    function isValidHistoryEntryV2(data, entryId) {
+      let allowedKeys = [
+        'id', 'date', 'exerciseId', 'exerciseName', 'category',
+        'detailedSets', 'updatedAt', 'deletedAt'
+      ];
+      let requiredKeys = [
+        'id', 'date', 'exerciseId', 'exerciseName', 'category',
+        'detailedSets', 'updatedAt'
+      ];
+      return data.keys().hasAll(requiredKeys) &&
+             data.keys().hasOnly(allowedKeys) &&
+             data.id is string &&
+             data.id == entryId &&
+             data.id.size() > 0 &&
+             data.id.size() <= 128 &&
+             data.date is string &&
+             data.date.size() == 10 &&
+             data.date.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+             data.exerciseId is string &&
+             data.exerciseId.size() > 0 &&
+             data.exerciseId.size() <= 128 &&
+             data.exerciseName is string &&
+             data.exerciseName.size() > 0 &&
+             data.exerciseName.size() <= 100 &&
+             isValidMuscleCategory(data.category) &&
+             data.detailedSets is list &&
+             data.detailedSets.size() <= 100 &&
+             data.updatedAt is number &&
+             data.updatedAt >= 0 &&
+             isValidDeletedAt(data);
+    }
+
+    // Rules for individual collections matching current specifications
+    match /users/{userId} {
+      allow get, write: if isOwner(userId);
+
+      // Legacy collections for `workout` (preserved verbatim)
+      match /exercises/{exerciseId} {
+        allow get: if isOwner(userId) && isValidId(exerciseId);
+        allow list: if isOwner(userId);
+        allow write: if isOwner(userId) && isValidId(exerciseId);
+      }
+
+      match /combos/{comboId} {
+        allow get: if isOwner(userId) && isValidId(comboId);
+        allow list: if isOwner(userId);
+        allow write: if isOwner(userId) && isValidId(comboId);
+      }
+
+      match /history/{entryId} {
+        allow get: if isOwner(userId) && isValidId(entryId);
+        allow list: if isOwner(userId);
+        allow write: if isOwner(userId) && isValidId(entryId);
+      }
+
+      // Isolated v2 collections for `workout3d`
+      match /v2_exercises/{exerciseId} {
+        allow get: if isOwner(userId) && isValidId(exerciseId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(exerciseId) && isValidExerciseV2(request.resource.data, exerciseId);
+        allow update: if isOwner(userId) && isValidId(exerciseId) && isValidExerciseV2(request.resource.data, exerciseId) && request.resource.data.id == resource.data.id;
+        allow delete: if isOwner(userId) && isValidId(exerciseId);
+      }
+
+      match /v2_history/{entryId} {
+        allow get: if isOwner(userId) && isValidId(entryId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidId(entryId) && isValidHistoryEntryV2(request.resource.data, entryId);
+        allow update: if isOwner(userId) && isValidId(entryId) && isValidHistoryEntryV2(request.resource.data, entryId) && request.resource.data.id == resource.data.id;
+        allow delete: if isOwner(userId) && isValidId(entryId);
+      }
+    }
+  }
+}

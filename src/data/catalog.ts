@@ -61,7 +61,6 @@ const VALID_CATEGORIES = new Set<MuscleCategory>(['胸部', '背部', '腿部', 
 
 /** Loads all 101 mapped exercises from exercise_3d_mapping.json with 22-muscle continuous shares */
 export function buildMapped101Exercises(): ExerciseV2[] {
-  const now = Date.now();
   const rows = mappingRaw as unknown as MappingEntry[];
   return rows.map((row, idx) => {
     // Fix known legacy miscategorization noted in handoff.md T5
@@ -90,7 +89,7 @@ export function buildMapped101Exercises(): ExerciseV2[] {
       mistakeLabel: clip?.mistakes?.[0]?.label,
       muscles: finalMuscles.length > 0 ? finalMuscles : [{ id: 'Core', label: '核心肌群', share: 1.0 }],
       sortOrder: idx,
-      updatedAt: now,
+      updatedAt: 0,
     };
   });
 }
