@@ -64,6 +64,7 @@ Folder ID：`1xJ9BRdb1ipXGLMqgwgPzE5OTFmG3mgOs`
 | `bb843bc` | **T5** | 移除表頭「刪」字（保留 `組別 / 重量 / 次數 / RIR`）；建立 1:1 原型 `SettingsView.tsx`；整合 Firebase Auth Google 登入＋`persistentLocalCache`＋`users/{uid}/v2_*` 分批（≤400 筆）雙向同步；實作 `migration.ts` 一鍵遷移舊版 `pro_fit_backup`（實測 **101/101 動作對照 3D + 963 筆歷史**）、匯出 v2 JSON 與 UTF-8 BOM CSV。 |
 | `b682abd` | **T6** | 1) **PWA 啞鈴圖示與離線殼層**：於 `pwa/` 新增 `manifest.webmanifest`、`sw.js` 與 5 份左上角啞鈴徽章圖示（含 maskable 與 apple-touch-icon），並於 `vite.config.ts` 加入 `pwaAssetsPlugin`；2) **共存版 Firestore 安全規則**：部署 `firestore.rules`（保留舊 3 條＋追加 `v2_exercises`/`v2_history`，審查 4/5 通過，解決登入後 `PERMISSION_DENIED`）；3) **背景單筆自動同步＋防覆蓋**：新增 `pushCloudV2History`/`pushCloudV2Exercise`/`pushCloudV2ExercisesBatch`，登入維持只拉不推並將預設種子 `updatedAt` 改為 `0`；4) **1:1 深度追蹤 Android 手勢返回**：重構 `backNav.ts`（`popstate` 內絕不 `pushState`），修復開抽屜→刪除確認連按 2 次返回誤關 App；5) **部位頁籤自動記憶＋進入置頂**：從首頁進選擇頁切今日推薦，練完他部位回到選擇頁切該部位，且一律自動置頂；6) **7 項操作升級**：`SmartNumberInput`（禁開頭 0、聚焦自動覆寫）、確認開練空白照片點擊上傳、開練自動記憶上次重量/次數/遞減組（無紀錄預設 0）、重量卡左上「第 X 組」徽章、怪獸雙手拉起選擇動作頁動畫（眼珠下看）、6 點拖曳排序改長按 420ms 防誤觸。 |
 | `(T7)` | **拉起轉場改真頁** | 怪獸雙手拉起改為直接掛上**真正的** `ExercisePickerView`（同一 DOM、同 412px 框線殼層，不再另開 480px 預覽覆蓋層），`.picker-pull-live` 由底部拉上、`.monster-stage[data-pose="pull"]` 整隻怪獸同步上升並從頂端離場；新增 `tests/e2e/pull-transition.py`（寬度一致／同節點／怪獸位移）。 |
+| `(T8)` | **修復手機拖曳排序殘影** | SortableJS 啟用 `forceFallback: true`、`fallbackOnBody: true`、`fallbackTolerance: 3` 與獨立 `dragClass`/`fallbackClass`；移除 `.ex-row-chosen` 的 `transition: transform 0.14s` 並強制分身 `transition: none`，解決手機拖曳時分身嚴重落後手指的殘影；新增 `tests/e2e/drag-reorder.py`。 |
 
 ---
 

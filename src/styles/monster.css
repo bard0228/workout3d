@@ -431,8 +431,19 @@ body {
   user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
 }
 .ex-drag-handle:active { cursor: grabbing; background: var(--butter-light); color: var(--ink); }
-.ex-row-chosen { background: var(--butter-light); border-color: var(--ink); transform: scale(1.015); transition: transform 0.14s ease, background 0.14s ease; }
-.ex-row-ghost { opacity: 0.4; background: var(--butter-light); border-style: dashed; }
+.ex-row-chosen { background: var(--butter-light); border-color: var(--ink); }
+.ex-row-ghost { opacity: 0.35; background: var(--butter-light); border-style: dashed; }
+.ex-row-drag,
+.ex-row-fallback,
+.sortable-fallback {
+  transition: none !important;
+  opacity: 0.96 !important;
+  background: var(--butter-light) !important;
+  border-color: var(--ink) !important;
+  pointer-events: none !important;
+  z-index: 9999 !important;
+  box-sizing: border-box !important;
+}
 
 /* Clickable history row (1:1 prototype) */
 .h-item-btn {

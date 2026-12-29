@@ -83,10 +83,14 @@ export const ExercisePickerView: React.FC<ExercisePickerViewProps> = ({
       handle: '.ex-drag-handle',
       ghostClass: 'ex-row-ghost',
       chosenClass: 'ex-row-chosen',
+      dragClass: 'ex-row-drag',
+      fallbackClass: 'ex-row-fallback',
+      forceFallback: true,
+      fallbackOnBody: true,
+      fallbackTolerance: 3,
       delay: 420,
       delayOnTouchOnly: false,
       touchStartThreshold: 8,
-      forceFallback: false,
       onChoose: () => {
         if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
           try {
