@@ -1,9 +1,9 @@
 # workout3d 專案交接文件（Handoff）
 
-> **更新時間**：2026-12-28 21:48（台灣時間 Asia/Taipei）  
-> **目前進度**：**T0 ～ T6 全部完成並部署上線（MVP + 3D 播放器 + 1:1 原型 UI/UX 對齊 + 統計日曆與趨勢圖 + Firebase Google 同步＋背景單筆自動上雲 + 舊版 101 動作／963 筆歷史一鍵遷移 + PWA 啞鈴圖示與離線快取 + 共存版 Firestore 安全規則 + 1:1 Android 手勢返回 + 7 項操作體驗升級）**。  
-> **Git 最新 Commit**：`b682abd`（`bard0228/workout3d`，分支 `main`，已推送且 working tree clean）  
-> **線上正式網址**：https://workout3d-bard.web.app （最新 Hosting release `1798464724658000`）  
+> **更新時間**：2026-12-29 08:43（台灣時間 Asia/Taipei）  
+> **目前進度**：**T0 ～ T8 全部完成並部署上線（MVP + 3D 播放器 + 1:1 原型 UI/UX 對齊 + 統計日曆與趨勢圖 + Firebase Google 同步＋背景單筆自動上雲 + 舊版 101 動作／963 筆歷史一鍵遷移 + PWA 啞鈴圖示與離線快取 + 共存版 Firestore 安全規則 + 1:1 Android 手勢返回 + 7 項操作體驗升級 + 怪獸拉起真頁轉場 + 修復手機拖曳排序殘影）**。  
+> **Git 最新 Commit**：`c55d106`（`bard0228/workout3d`，分支 `main`，已推送且 working tree clean；另有本次 `handoff.md` 更新 commit）  
+> **線上正式網址**：https://workout3d-bard.web.app （最新 Hosting release `1798504992717000`，`2026-12-29T00:43:12.717Z`）  
 > **3D 靜態資產 CDN**：https://workout3d-assets-bard.web.app （2,984 檔＋`equipment/gym3d-LICENSE.txt`，CORS `*`，Immutable Cache）
 
 ---
@@ -41,13 +41,14 @@ Folder ID：`1xJ9BRdb1ipXGLMqgwgPzE5OTFmG3mgOs`
 
 | 檔案名稱 | Google Drive ID | 說明 |
 | --- | --- | --- |
-| **`handoff.md`** | `1jY0mWj5NU7gkVijD_LyJ69vnGyyxx3Qn` | 本交接文件（最新 T1–T5 完整版） |
+| **`handoff.md`** | `1jY0mWj5NU7gkVijD_LyJ69vnGyyxx3Qn` | 本交接文件（最新 T0–T8 完整版） |
 | **`prototype_monster_full.html`** | `1d8Qy1QeEH821Mg96nGMNkuSSjkv1a_5z` | **已定案 v4 最高 UI/UX 視覺真源**（5 大頁面＋所有抽屜與動畫） |
 | **`exercise_3d_mapping.json`** | `1oPx2ItGZ9pE7fuulPHv1jP8deOJlpNuI` | 101 動作 × 81 個 3D Clip 對照表（已內嵌至 `src/data/exercise_3d_mapping.json`） |
 | **`exercise_3d_mapping.md`** | `1r-dLsowQy3Z2_FBkTv2TcZrdJML0nwvR` | 101 動作對照審閱文件 |
 | **`talktofit-3d-exercises-v2.0.0-archive...`** | `10IyQbTHKMKW3xwPyGBnZQWLzkJ6HmPRU` | 148.7 MB 3D 原始資產壓縮包（已發佈至 `workout3d-assets-bard.web.app`） |
 | **`pro_fit_backup_2026-12-25.json`** | `1w0N69sz12hRh1CBvy79_n3vp2T--tBl7` | 使用者舊版實測備份（101 動作＋963 筆歷史，已實測 101/101 對照成功匯入） |
-| **`workout3d_backup_2026-12-28_bb843bc.tar.gz`** | 本次新增上傳 | 最新完整原始碼與知識圖譜備份（不含 `node_modules` / `dist` / `public/3d-data`） |
+| **`workout3d_backup_2026-12-28_bb843bc.tar.gz`** | `1XjiFEIX8tV7eK_Urpr1n19X--uR5qIUu` | T5 歷史原始碼備份 |
+| **`workout3d_backup_2026-12-29_c55d106.tar.gz`** | `1TdR-tICaLgArOOTYTU2qLyDDdBA0mq3q` | **最新**完整原始碼、E2E 測試與知識圖譜備份（203 KB，不含 `node_modules` / `dist` / `public/3d-data` / `.git`） |
 
 ---
 
@@ -63,8 +64,8 @@ Folder ID：`1xJ9BRdb1ipXGLMqgwgPzE5OTFmG3mgOs`
 | `1dbcbeb` | **實機 8 項修正** | 1) `BottomSheet` 偵測內層可捲動容器，滑動 `.m-dd-list` 不再誤關抽屜；2) 日曆移除綠點並新增「回到今日」復原圖示鈕；3) 怪獸下半身 SVG 改 `xMidYMin meet` 並向上延伸至 `y=-60` 徹底消除頂部斷層；4) 遞減組展開動畫；5) **全站所有刪除操作（含移除發力肌群）皆彈出確認視窗**；6) 補回組別／重量／次數／RIR 表頭；7) `.toast` 下移避開「切換動作」鈕且 `pointer-events: none`；8) `html2canvas` 僅於 `onclone` 離屏 DOM 補償文字基線裁切（不動正常畫面）。 |
 | `bb843bc` | **T5** | 移除表頭「刪」字（保留 `組別 / 重量 / 次數 / RIR`）；建立 1:1 原型 `SettingsView.tsx`；整合 Firebase Auth Google 登入＋`persistentLocalCache`＋`users/{uid}/v2_*` 分批（≤400 筆）雙向同步；實作 `migration.ts` 一鍵遷移舊版 `pro_fit_backup`（實測 **101/101 動作對照 3D + 963 筆歷史**）、匯出 v2 JSON 與 UTF-8 BOM CSV。 |
 | `b682abd` | **T6** | 1) **PWA 啞鈴圖示與離線殼層**：於 `pwa/` 新增 `manifest.webmanifest`、`sw.js` 與 5 份左上角啞鈴徽章圖示（含 maskable 與 apple-touch-icon），並於 `vite.config.ts` 加入 `pwaAssetsPlugin`；2) **共存版 Firestore 安全規則**：部署 `firestore.rules`（保留舊 3 條＋追加 `v2_exercises`/`v2_history`，審查 4/5 通過，解決登入後 `PERMISSION_DENIED`）；3) **背景單筆自動同步＋防覆蓋**：新增 `pushCloudV2History`/`pushCloudV2Exercise`/`pushCloudV2ExercisesBatch`，登入維持只拉不推並將預設種子 `updatedAt` 改為 `0`；4) **1:1 深度追蹤 Android 手勢返回**：重構 `backNav.ts`（`popstate` 內絕不 `pushState`），修復開抽屜→刪除確認連按 2 次返回誤關 App；5) **部位頁籤自動記憶＋進入置頂**：從首頁進選擇頁切今日推薦，練完他部位回到選擇頁切該部位，且一律自動置頂；6) **7 項操作升級**：`SmartNumberInput`（禁開頭 0、聚焦自動覆寫）、確認開練空白照片點擊上傳、開練自動記憶上次重量/次數/遞減組（無紀錄預設 0）、重量卡左上「第 X 組」徽章、怪獸雙手拉起選擇動作頁動畫（眼珠下看）、6 點拖曳排序改長按 420ms 防誤觸。 |
-| `(T7)` | **拉起轉場改真頁** | 怪獸雙手拉起改為直接掛上**真正的** `ExercisePickerView`（同一 DOM、同 412px 框線殼層，不再另開 480px 預覽覆蓋層），`.picker-pull-live` 由底部拉上、`.monster-stage[data-pose="pull"]` 整隻怪獸同步上升並從頂端離場；新增 `tests/e2e/pull-transition.py`（寬度一致／同節點／怪獸位移）。 |
-| `(T8)` | **修復手機拖曳排序殘影** | SortableJS 啟用 `forceFallback: true`、`fallbackOnBody: true`、`fallbackTolerance: 3` 與獨立 `dragClass`/`fallbackClass`；移除 `.ex-row-chosen` 的 `transition: transform 0.14s` 並強制分身 `transition: none`，解決手機拖曳時分身嚴重落後手指的殘影；新增 `tests/e2e/drag-reorder.py`。 |
+| `f1136fb` | **T7 拉起轉場改真頁** | 怪獸雙手拉起改為直接掛上**真正的** `ExercisePickerView`（同一 DOM、同 412px 框線殼層，不再另開 480px 預覽覆蓋層），`.picker-pull-live` 由底部拉上、`.monster-stage[data-pose="pull"]` 整隻怪獸同步上升並從頂端離場；新增 `tests/e2e/pull-transition.py`（寬度一致／同節點／怪獸位移）。 |
+| `c55d106` | **T8 修復手機拖曳排序殘影** | SortableJS 啟用 `forceFallback: true`、`fallbackOnBody: true`、`fallbackTolerance: 3` 與獨立 `dragClass`/`fallbackClass`；移除 `.ex-row-chosen` 的 `transition: transform 0.14s` 並強制分身 `transition: none`，解決手機拖曳時分身嚴重落後手指的殘影；新增 `tests/e2e/drag-reorder.py`。 |
 
 ---
 
