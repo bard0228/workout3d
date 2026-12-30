@@ -1,12 +1,14 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Sortable from 'sortablejs';
-import type { CategoryId, ExerciseV2 } from '../types';
+import type { CategoryId, ExerciseV2, HistoryEntryV2 } from '../types';
 import { FOLDERS } from '../data/defaultData';
 import { compressImage } from '../lib/imageUtils';
 import { useBackHandler } from '../lib/backNav';
+import { sortExercisesByFrequency } from '../lib/workout';
 
 interface ExercisePickerViewProps {
   exercises: ExerciseV2[];
+  history: HistoryEntryV2[];
   initialCategory: CategoryId;
   hasActiveLoggedSets: boolean;
   isTransitionPreview?: boolean;
@@ -21,6 +23,7 @@ interface ExercisePickerViewProps {
 
 export const ExercisePickerView: React.FC<ExercisePickerViewProps> = ({
   exercises,
+  history,
   initialCategory,
   hasActiveLoggedSets,
   isTransitionPreview = false,
@@ -61,14 +64,16 @@ export const ExercisePickerView: React.FC<ExercisePickerViewProps> = ({
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return exercises
-      .filter(
-        e => !e.deletedAt && (activeCat === '全部' || e.category === activeCat) && (!q || e.name.toLowerCase().includes(q))
-      )
-      .sort((a, b) => (a.sortOrder ?? 9999) - (b.sortOrder ?? 9999));
-  }, [exercises, activeCat, search]);
+    const list = exercises.filter(
+      e => !e.deletedAt && (activeCat === '全部' || e.category === activeCat) && (!q || e.name.toLowerCase().includes(q))
+    );
+    if (activeCat === '全部') {
+      return sortExercisesByFrequency(list, history);
+    }
+    return list.sort((a, b) => (a.sortOrder ?? 9999) - (b.sortOrder ?? 9999));
+  }, [exercises, history, activeCat, search]);
 
-  const canDrag = search.trim().length === 0 && filtered.length > 1;
+  const canDrag = activeCat !== '全部' && search.trim().length === 0 && filtered.length > 1;
   const filteredIdsRef = useRef<string[]>([]);
   filteredIdsRef.current = filtered.map(e => e.id);
   const onReorderRef = useRef(onReorderExercises);
@@ -208,7 +213,7 @@ export const ExercisePickerView: React.FC<ExercisePickerViewProps> = ({
             )}
             <span style={{ fontSize: 16, fontWeight: 900 }}>{activeCat}資料夾</span>
             <span className="tnum" style={{ fontSize: 13, fontWeight: 800 }}>
-              {filtered.length} 個動作{canDrag ? ' · 長按排序' : ''}
+              {filtered.length} 個動作{activeCat === '全部' ? ' · 依訓練次數排序' : canDrag ? ' · 長按排序' : ''}
             </span>
           </div>
 

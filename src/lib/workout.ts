@@ -180,3 +180,89 @@ export function getLastExerciseDefaults(
   };
 }
 
+export interface PreviousExerciseSummary {
+  bestText: string | null;
+  lastVolumeText: string | null;
+}
+
+export function getPreviousExerciseSummary(
+  exercise: { id: string; name: string },
+  history: {
+    exerciseId: string;
+    exerciseName: string;
+    date: string;
+    updatedAt?: number;
+    deletedAt?: number | null;
+    detailedSets: SetDataV2[];
+  }[],
+  targetUnit: WeightUnit,
+  isDuration: boolean
+): PreviousExerciseSummary {
+  const nameKey = exercise.name.trim();
+  const matched = history
+    .filter(
+      h =>
+        !h.deletedAt &&
+        h.detailedSets.length > 0 &&
+        (h.exerciseId === exercise.id || h.exerciseName.trim() === nameKey)
+    )
+    .sort((a, b) => b.date.localeCompare(a.date) || (b.updatedAt || 0) - (a.updatedAt || 0));
+
+  if (matched.length === 0) {
+    return { bestText: null, lastVolumeText: null };
+  }
+
+  let best: { weight: number; reps: number; rir?: number | null; unit: string } | null = null;
+  for (const h of matched) {
+    for (const s of h.detailedSets) {
+      if (s.isWarmup) continue;
+      if (!best || s.weight > best.weight || (s.weight === best.weight && s.reps > best.reps)) {
+        best = { weight: s.weight, reps: s.reps, rir: s.rir, unit: s.weightUnit || 'kg' };
+      }
+    }
+  }
+
+  const bestText = best
+    ? `${best.weight} ${best.unit} × ${best.reps}${best.rir != null ? ` RIR${best.rir >= 5 ? '5+' : best.rir}` : ''}`
+    : null;
+
+  const lastVol = calculateTotalVolume(matched[0].detailedSets, targetUnit, isDuration);
+  const lastVolumeText = `${lastVol.toLocaleString()} ${targetUnit}`;
+
+  return { bestText, lastVolumeText };
+}
+
+export function sortExercisesByFrequency<T extends { id: string; name: string; sortOrder?: number }>(
+  exercises: T[],
+  history: {
+    exerciseId: string;
+    exerciseName: string;
+    deletedAt?: number | null;
+  }[]
+): T[] {
+  const countById = new Map<string, number>();
+  const countByName = new Map<string, number>();
+
+  for (const h of history) {
+    if (h.deletedAt) continue;
+    if (h.exerciseId) {
+      countById.set(h.exerciseId, (countById.get(h.exerciseId) || 0) + 1);
+    }
+    const nameKey = h.exerciseName.trim();
+    if (nameKey) {
+      countByName.set(nameKey, (countByName.get(nameKey) || 0) + 1);
+    }
+  }
+
+  const getCount = (ex: T) => {
+    const byId = countById.get(ex.id) || 0;
+    const byName = countByName.get(ex.name.trim()) || 0;
+    return Math.max(byId, byName);
+  };
+
+  return [...exercises].sort((a, b) => {
+    const diff = getCount(b) - getCount(a);
+    if (diff !== 0) return diff;
+    return (a.sortOrder ?? 9999) - (b.sortOrder ?? 9999);
+  });
+}

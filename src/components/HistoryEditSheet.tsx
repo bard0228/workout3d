@@ -16,12 +16,22 @@ export const HistoryEditSheet: React.FC<HistoryEditSheetProps> = ({ entry, onSav
   const [sets, setSets] = useState<SetDataV2[]>(() => entry.detailedSets.map(s => ({ ...s })));
   const [confirmDeleteEntry, setConfirmDeleteEntry] = useState(false);
   const [confirmDeleteSetIdx, setConfirmDeleteSetIdx] = useState<number | null>(null);
+  const [confirmDeleteDropIdx, setConfirmDeleteDropIdx] = useState<number | null>(null);
 
+  useBackHandler(confirmDeleteDropIdx !== null, () => setConfirmDeleteDropIdx(null));
   useBackHandler(confirmDeleteSetIdx !== null, () => setConfirmDeleteSetIdx(null));
   useBackHandler(confirmDeleteEntry, () => setConfirmDeleteEntry(false));
 
   const updateSet = (idx: number, patch: Partial<SetDataV2>) => {
     setSets(prev => prev.map((item, i) => (i === idx ? { ...item, ...patch } : item)));
+  };
+
+  const handleRemoveDropSet = (idx: number, s: SetDataV2) => {
+    if ((s.dropWeight || 0) > 0 || (s.dropReps || 0) > 0) {
+      setConfirmDeleteDropIdx(idx);
+      return;
+    }
+    updateSet(idx, { isDropSet: false, dropWeight: undefined, dropReps: undefined });
   };
 
   const addSet = () => {
@@ -74,56 +84,105 @@ export const HistoryEditSheet: React.FC<HistoryEditSheetProps> = ({ entry, onSav
               </button>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: '44px 1fr 1fr 66px 38px', gap: 6, padding: '0 8px 6px', fontSize: 12, fontWeight: 800, color: 'var(--ink-soft)', textAlign: 'center' }}>
+            <div className="he-set-header">
               <span>組別</span>
               <span>重量(kg)</span>
               <span>次數</span>
               <span>RIR</span>
               <span aria-hidden="true" />
+              <span aria-hidden="true" />
             </div>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 10 }}>
               {sets.map((s, idx) => (
-                <div key={idx} className="he-set-row">
-                  <button
-                    type="button"
-                    className={`toggle-chip tnum ${s.isWarmup ? 'is-on' : ''}`}
-                    style={{ minHeight: 38, padding: 0, fontSize: 12 }}
-                    title="點擊切換熱身組"
-                    onClick={() => updateSet(idx, { isWarmup: !s.isWarmup })}
-                  >
-                    {s.isWarmup ? '熱' : `#${idx + 1}`}
-                  </button>
-                  <SmartNumberInput
-                    allowDecimal
-                    className="he-mini-inp tnum"
-                    aria-label={`第 ${idx + 1} 組重量`}
-                    value={s.weight}
-                    onValueChange={val => updateSet(idx, { weight: parseFloat(val) || 0 })}
-                  />
-                  <SmartNumberInput
-                    className="he-mini-inp tnum"
-                    aria-label={`第 ${idx + 1} 組次數`}
-                    value={s.reps}
-                    onValueChange={val => updateSet(idx, { reps: Math.max(0, parseInt(val, 10) || 0) })}
-                  />
-                  <SmartNumberInput
-                    min={0}
-                    max={5}
-                    className="he-mini-inp tnum"
-                    aria-label={`第 ${idx + 1} 組 RIR`}
-                    value={s.rir ?? 2}
-                    onValueChange={val => updateSet(idx, { rir: Math.max(0, Math.min(5, parseInt(val, 10) || 0)) })}
-                  />
-                  <button
-                    type="button"
-                    className="btn-flat is-coral icon-only"
-                    style={{ width: 36, height: 36, minWidth: 36, minHeight: 36, borderRadius: 10 }}
-                    aria-label={`刪除第 ${idx + 1} 組`}
-                    onClick={() => setConfirmDeleteSetIdx(idx)}
-                  >
-                    ×
-                  </button>
+                <div
+                  key={s.id || idx}
+                  className="he-set-card"
+                  style={{ background: s.isWarmup ? 'var(--butter-light)' : 'var(--card)' }}
+                >
+                  <div className="he-set-main">
+                    <button
+                      type="button"
+                      className={`toggle-chip tnum he-set-num ${s.isWarmup ? 'is-on' : ''}`}
+                      title="點擊切換熱身組"
+                      onClick={() => updateSet(idx, { isWarmup: !s.isWarmup })}
+                    >
+                      {s.isWarmup ? '熱身' : `#${idx + 1}`}
+                    </button>
+                    <SmartNumberInput
+                      allowDecimal
+                      className="he-mini-inp tnum"
+                      aria-label={`第 ${idx + 1} 組重量`}
+                      value={s.weight}
+                      onValueChange={val => updateSet(idx, { weight: parseFloat(val) || 0 })}
+                    />
+                    <SmartNumberInput
+                      className="he-mini-inp tnum"
+                      aria-label={`第 ${idx + 1} 組次數`}
+                      value={s.reps}
+                      onValueChange={val => updateSet(idx, { reps: Math.max(0, parseInt(val, 10) || 0) })}
+                    />
+                    <SmartNumberInput
+                      min={0}
+                      max={5}
+                      className="he-mini-inp tnum"
+                      aria-label={`第 ${idx + 1} 組 RIR`}
+                      value={s.rir ?? 2}
+                      onValueChange={val => updateSet(idx, { rir: Math.max(0, Math.min(5, parseInt(val, 10) || 0)) })}
+                    />
+                    <button
+                      type="button"
+                      className={`btn-flat icon-only he-act-btn ${s.isDropSet ? 'is-butter' : ''}`}
+                      aria-label={s.isDropSet ? `第 ${idx + 1} 組已開啟遞減組` : `幫第 ${idx + 1} 組補記遞減組`}
+                      title={s.isDropSet ? '已開啟遞減組' : '補記遞減組'}
+                      onClick={() => {
+                        if (!s.isDropSet) {
+                          updateSet(idx, { isDropSet: true, dropWeight: s.dropWeight ?? 0, dropReps: s.dropReps ?? 0 });
+                        }
+                      }}
+                    >
+                      +
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-flat is-coral icon-only he-act-btn"
+                      aria-label={`刪除第 ${idx + 1} 組`}
+                      onClick={() => setConfirmDeleteSetIdx(idx)}
+                    >
+                      ×
+                    </button>
+                  </div>
+
+                  {s.isDropSet && (
+                    <div className="he-set-drop" data-drop-row={idx}>
+                      <span aria-hidden="true" />
+                      <SmartNumberInput
+                        allowDecimal
+                        min={0}
+                        className="he-drop-inp tnum"
+                        aria-label={`第 ${idx + 1} 組遞減重量`}
+                        value={s.dropWeight ?? 0}
+                        onValueChange={val => updateSet(idx, { dropWeight: parseFloat(val) || 0 })}
+                      />
+                      <SmartNumberInput
+                        min={0}
+                        className="he-drop-inp tnum"
+                        aria-label={`第 ${idx + 1} 組遞減次數`}
+                        value={s.dropReps ?? 0}
+                        onValueChange={val => updateSet(idx, { dropReps: Math.max(0, parseInt(val, 10) || 0) })}
+                      />
+                      <span className="he-drop-hint">遞減組</span>
+                      <button
+                        type="button"
+                        className="btn-flat icon-only he-drop-del"
+                        aria-label={`移除第 ${idx + 1} 組遞減紀錄`}
+                        title="移除遞減組"
+                        onClick={() => handleRemoveDropSet(idx, s)}
+                      >
+                        ×
+                      </button>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -158,6 +217,33 @@ export const HistoryEditSheet: React.FC<HistoryEditSheetProps> = ({ entry, onSav
           </>
         )}
       </BottomSheet>
+
+      {confirmDeleteDropIdx !== null && (
+        <div className="modal-portal" role="dialog" aria-modal="true">
+          <div className="sheet-scrim" onClick={() => setConfirmDeleteDropIdx(null)} />
+          <div className="modal-box">
+            <div style={{ fontSize: 18, fontWeight: 900, marginBottom: 8 }}>移除第 {confirmDeleteDropIdx + 1} 組遞減紀錄？</div>
+            <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--ink-soft)', marginBottom: 16 }}>
+              確認移除這組的遞減接續重量與次數嗎？
+            </div>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button type="button" className="btn-flat" style={{ flex: 1 }} onClick={() => setConfirmDeleteDropIdx(null)}>取消</button>
+              <button
+                type="button"
+                className="btn-flat is-coral"
+                style={{ flex: 1 }}
+                onClick={() => {
+                  const target = confirmDeleteDropIdx;
+                  setConfirmDeleteDropIdx(null);
+                  updateSet(target, { isDropSet: false, dropWeight: undefined, dropReps: undefined });
+                }}
+              >
+                確定移除
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {confirmDeleteSetIdx !== null && (
         <div className="modal-portal" role="dialog" aria-modal="true">

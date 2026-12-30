@@ -285,4 +285,61 @@ describe('workout3d core pure logic (T1 + T2)', () => {
       rir: 1,
     });
   });
+
+  it('computes previous best set and last session total volume (including drop sets, excluding warmups)', async () => {
+    const { getPreviousExerciseSummary } = await import('../src/lib/workout');
+    const ex = DEFAULT_EXERCISES[0];
+    expect(getPreviousExerciseSummary(ex, [], 'kg', false)).toEqual({
+      bestText: null,
+      lastVolumeText: null,
+    });
+
+    const hist: HistoryEntryV2[] = [
+      {
+        id: 'older-pr',
+        date: '2026-12-20',
+        exerciseId: ex.id,
+        exerciseName: ex.name,
+        category: ex.category,
+        updatedAt: 100,
+        detailedSets: [
+          { id: 's1', weight: 80, reps: 6, rir: 1, isDropSet: false, weightUnit: 'kg' },
+        ],
+      },
+      {
+        id: 'latest-session',
+        date: '2026-12-26',
+        exerciseId: ex.id,
+        exerciseName: ex.name,
+        category: ex.category,
+        updatedAt: 200,
+        detailedSets: [
+          { id: 'w1', weight: 40, reps: 10, isWarmup: true, isDropSet: false, weightUnit: 'kg' },
+          { id: 's2', weight: 70, reps: 10, rir: 2, isDropSet: true, dropWeight: 50, dropReps: 8, weightUnit: 'kg' },
+          { id: 's3', weight: 70, reps: 8, rir: 1, isDropSet: false, weightUnit: 'kg' },
+        ],
+      },
+    ];
+    // Latest session volume = (70*10 + 50*8) + (70*8) = 1100 + 560 = 1660 kg
+    const summary = getPreviousExerciseSummary(ex, hist, 'kg', false);
+    expect(summary.bestText).toBe('80 kg × 6 RIR1');
+    expect(summary.lastVolumeText).toBe('1,660 kg');
+  });
+
+  it('sorts exercises in All tab by training frequency descending with sortOrder tie-breaker', async () => {
+    const { sortExercisesByFrequency } = await import('../src/lib/workout');
+    const exA = { id: 'a', name: '動作A', sortOrder: 0 };
+    const exB = { id: 'b', name: '動作B', sortOrder: 1 };
+    const exC = { id: 'c', name: '動作C', sortOrder: 2 };
+    const hist: HistoryEntryV2[] = [
+      { id: 'h1', date: '2026-12-20', exerciseId: 'c', exerciseName: '動作C', category: '胸部', updatedAt: 1, detailedSets: [{ id: '1', weight: 50, reps: 8, isDropSet: false }] },
+      { id: 'h2', date: '2026-12-22', exerciseId: 'c', exerciseName: '動作C', category: '胸部', updatedAt: 2, detailedSets: [{ id: '2', weight: 50, reps: 8, isDropSet: false }] },
+      { id: 'h3', date: '2026-12-24', exerciseId: 'c', exerciseName: '動作C', category: '胸部', updatedAt: 3, detailedSets: [{ id: '3', weight: 50, reps: 8, isDropSet: false }] },
+      { id: 'h4', date: '2026-12-25', exerciseId: 'b', exerciseName: '動作B', category: '胸部', updatedAt: 4, detailedSets: [{ id: '4', weight: 50, reps: 8, isDropSet: false }] },
+      { id: 'h5', date: '2026-12-26', exerciseId: 'b', exerciseName: '動作B', category: '胸部', updatedAt: 5, deletedAt: 999, detailedSets: [{ id: '5', weight: 50, reps: 8, isDropSet: false }] },
+    ];
+    const sorted = sortExercisesByFrequency([exA, exB, exC], hist);
+    expect(sorted.map(x => x.id)).toEqual(['c', 'b', 'a']);
+  });
 });
+

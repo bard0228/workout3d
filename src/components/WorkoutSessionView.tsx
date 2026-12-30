@@ -10,6 +10,7 @@ interface WorkoutSessionViewProps {
   exercise: ExerciseV2;
   entry: ActiveExerciseEntryV2;
   previousBest?: string | null;
+  previousVolume?: string | null;
   switchableExercises: { exercise: ExerciseV2; setsCount: number }[];
   onUpdateEntry: (updater: (prev: ActiveExerciseEntryV2) => ActiveExerciseEntryV2) => void;
   onBackToPicker: () => void;
@@ -22,6 +23,7 @@ export const WorkoutSessionView: React.FC<WorkoutSessionViewProps> = ({
   exercise,
   entry,
   previousBest,
+  previousVolume,
   switchableExercises,
   onUpdateEntry,
   onBackToPicker,
@@ -32,9 +34,11 @@ export const WorkoutSessionView: React.FC<WorkoutSessionViewProps> = ({
   const [now, setNow] = useState(() => Date.now());
   const [switchModalOpen, setSwitchModalOpen] = useState(false);
   const [confirmDelIdx, setConfirmDelIdx] = useState<number | null>(null);
+  const [confirmDelDropIdx, setConfirmDelDropIdx] = useState<number | null>(null);
 
   useBackHandler(switchModalOpen, () => setSwitchModalOpen(false));
   useBackHandler(confirmDelIdx !== null, () => setConfirmDelIdx(null));
+  useBackHandler(confirmDelDropIdx !== null, () => setConfirmDelDropIdx(null));
 
   const restRemaining = entry.restEndAt > now ? Math.max(0, Math.ceil((entry.restEndAt - now) / 1000)) : 0;
   const isResting = restRemaining > 0;
@@ -107,6 +111,17 @@ export const WorkoutSessionView: React.FC<WorkoutSessionViewProps> = ({
       return;
     }
     setSwitchModalOpen(true);
+  };
+
+  const handleRemoveDropSet = (idx: number, setItem: SetDataV2) => {
+    if ((setItem.dropWeight || 0) > 0 || (setItem.dropReps || 0) > 0) {
+      setConfirmDelDropIdx(idx);
+      return;
+    }
+    onUpdateEntry(p => ({
+      ...p,
+      logs: p.logs.map((item, i) => (i === idx ? { ...item, isDropSet: false, dropWeight: undefined, dropReps: undefined } : item)),
+    }));
   };
 
   return (
@@ -214,54 +229,131 @@ export const WorkoutSessionView: React.FC<WorkoutSessionViewProps> = ({
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {entry.logs.length > 0 ? (
               <>
-                <div style={{ display: 'grid', gridTemplateColumns: '44px 1fr 1fr 66px 38px', gap: 6, padding: '0 6px 2px', fontSize: 11, fontWeight: 800, color: 'var(--ink-soft)', textAlign: 'center' }}>
+                <div className="he-set-header">
                   <span>組別</span>
                   <span>重量</span>
                   <span>{entry.isDuration ? '秒數' : '次數'}</span>
                   <span>RIR</span>
                   <span aria-hidden="true" />
+                  <span aria-hidden="true" />
                 </div>
                 {entry.logs.map((l, idx) => (
-                  <div key={l.id} className="he-set-row" style={{ background: l.isWarmup ? 'var(--butter-light)' : 'var(--mint-light)' }}>
-                    <span className="tnum" style={{ fontSize: 12, fontWeight: 900, textAlign: 'center' }}>{l.isWarmup ? '熱身' : `#${idx + 1}`}</span>
-                    <SmartNumberInput
-                      allowDecimal
-                      min={0}
-                      className="he-mini-inp tnum"
-                      value={l.weight}
-                      onValueChange={raw => {
-                        const val = parseFloat(raw) || 0;
-                        onUpdateEntry(p => ({ ...p, logs: p.logs.map((item, i) => i === idx ? { ...item, weight: val } : item) }));
-                      }}
-                    />
-                    <SmartNumberInput
-                      min={0}
-                      className="he-mini-inp tnum"
-                      value={l.reps}
-                      onValueChange={raw => {
-                        const val = parseInt(raw, 10) || 0;
-                        onUpdateEntry(p => ({ ...p, logs: p.logs.map((item, i) => i === idx ? { ...item, reps: val } : item) }));
-                      }}
-                    />
-                    <SmartNumberInput
-                      min={0}
-                      max={5}
-                      className="he-mini-inp tnum"
-                      value={l.rir ?? 2}
-                      onValueChange={raw => {
-                        const val = Math.max(0, Math.min(5, parseInt(raw, 10) || 0));
-                        onUpdateEntry(p => ({ ...p, logs: p.logs.map((item, i) => i === idx ? { ...item, rir: val } : item) }));
-                      }}
-                    />
-                    <button
-                      type="button"
-                      className="btn-flat is-coral icon-only"
-                      style={{ width: 36, height: 36, minWidth: 36, minHeight: 36, borderRadius: 10 }}
-                      aria-label="刪除此組"
-                      onClick={() => setConfirmDelIdx(idx)}
-                    >
-                      ×
-                    </button>
+                  <div
+                    key={l.id}
+                    className="he-set-card"
+                    style={{ background: l.isWarmup ? 'var(--butter-light)' : 'var(--mint-light)' }}
+                  >
+                    <div className="he-set-main">
+                      <button
+                        type="button"
+                        className={`toggle-chip tnum he-set-num ${l.isWarmup ? 'is-on' : ''}`}
+                        title="點擊切換熱身組"
+                        aria-label={`第 ${idx + 1} 組，點擊切換熱身組`}
+                        onClick={() =>
+                          onUpdateEntry(p => ({
+                            ...p,
+                            logs: p.logs.map((item, i) => (i === idx ? { ...item, isWarmup: !item.isWarmup } : item)),
+                          }))
+                        }
+                      >
+                        {l.isWarmup ? '熱身' : `#${idx + 1}`}
+                      </button>
+                      <SmartNumberInput
+                        allowDecimal
+                        min={0}
+                        className="he-mini-inp tnum"
+                        aria-label={`第 ${idx + 1} 組重量`}
+                        value={l.weight}
+                        onValueChange={raw => {
+                          const val = parseFloat(raw) || 0;
+                          onUpdateEntry(p => ({ ...p, logs: p.logs.map((item, i) => (i === idx ? { ...item, weight: val } : item)) }));
+                        }}
+                      />
+                      <SmartNumberInput
+                        min={0}
+                        className="he-mini-inp tnum"
+                        aria-label={`第 ${idx + 1} 組${entry.isDuration ? '秒數' : '次數'}`}
+                        value={l.reps}
+                        onValueChange={raw => {
+                          const val = parseInt(raw, 10) || 0;
+                          onUpdateEntry(p => ({ ...p, logs: p.logs.map((item, i) => (i === idx ? { ...item, reps: val } : item)) }));
+                        }}
+                      />
+                      <SmartNumberInput
+                        min={0}
+                        max={5}
+                        className="he-mini-inp tnum"
+                        aria-label={`第 ${idx + 1} 組 RIR`}
+                        value={l.rir ?? 2}
+                        onValueChange={raw => {
+                          const val = Math.max(0, Math.min(5, parseInt(raw, 10) || 0));
+                          onUpdateEntry(p => ({ ...p, logs: p.logs.map((item, i) => (i === idx ? { ...item, rir: val } : item)) }));
+                        }}
+                      />
+                      <button
+                        type="button"
+                        className={`btn-flat icon-only he-act-btn ${l.isDropSet ? 'is-butter' : ''}`}
+                        aria-label={l.isDropSet ? `第 ${idx + 1} 組已開啟遞減組` : `幫第 ${idx + 1} 組補記遞減組`}
+                        title={l.isDropSet ? '已開啟遞減組' : '補記遞減組'}
+                        onClick={() => {
+                          if (!l.isDropSet) {
+                            onUpdateEntry(p => ({
+                              ...p,
+                              logs: p.logs.map((item, i) =>
+                                i === idx ? { ...item, isDropSet: true, dropWeight: item.dropWeight ?? 0, dropReps: item.dropReps ?? 0 } : item
+                              ),
+                            }));
+                          }
+                        }}
+                      >
+                        +
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-flat is-coral icon-only he-act-btn"
+                        aria-label="刪除此組"
+                        onClick={() => setConfirmDelIdx(idx)}
+                      >
+                        ×
+                      </button>
+                    </div>
+
+                    {l.isDropSet && (
+                      <div className="he-set-drop" data-drop-row={idx}>
+                        <span aria-hidden="true" />
+                        <SmartNumberInput
+                          allowDecimal
+                          min={0}
+                          className="he-drop-inp tnum"
+                          aria-label={`第 ${idx + 1} 組遞減重量`}
+                          value={l.dropWeight ?? 0}
+                          onValueChange={raw => {
+                            const val = parseFloat(raw) || 0;
+                            onUpdateEntry(p => ({ ...p, logs: p.logs.map((item, i) => (i === idx ? { ...item, dropWeight: val } : item)) }));
+                          }}
+                        />
+                        <SmartNumberInput
+                          min={0}
+                          className="he-drop-inp tnum"
+                          aria-label={`第 ${idx + 1} 組遞減${entry.isDuration ? '秒數' : '次數'}`}
+                          value={l.dropReps ?? 0}
+                          onValueChange={raw => {
+                            const val = parseInt(raw, 10) || 0;
+                            onUpdateEntry(p => ({ ...p, logs: p.logs.map((item, i) => (i === idx ? { ...item, dropReps: val } : item)) }));
+                          }}
+                        />
+                        <span className="he-drop-hint">遞減組</span>
+                        <button
+                          type="button"
+                          className="btn-flat icon-only he-drop-del"
+                          aria-label={`移除第 ${idx + 1} 組遞減紀錄`}
+                          title="移除遞減組"
+                          onClick={() => handleRemoveDropSet(idx, l)}
+                        >
+                          ×
+                        </button>
+                      </div>
+                    )}
                   </div>
                 ))}
               </>
@@ -273,9 +365,15 @@ export const WorkoutSessionView: React.FC<WorkoutSessionViewProps> = ({
           </div>
         </div>
 
-        <div className="comic-card" id="ses-prev-card" style={{ background: 'var(--butter-light)', padding: '12px 14px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span style={{ fontSize: 13, fontWeight: 900 }}>上次最佳紀錄</span>
-          <span className="tnum" style={{ fontSize: 14, fontWeight: 900 }}>{previousBest || '尚無歷史紀錄'}</span>
+        <div className="comic-card prev-summary-card" id="ses-prev-card">
+          <div className="prev-summary-row">
+            <span style={{ fontSize: 13, fontWeight: 900 }}>上次最佳紀錄</span>
+            <span className="tnum" id="ses-prev-best" style={{ fontSize: 14, fontWeight: 900 }}>{previousBest || '尚無歷史紀錄'}</span>
+          </div>
+          <div className="prev-summary-row">
+            <span style={{ fontSize: 13, fontWeight: 900 }}>上次容量</span>
+            <span className="tnum" id="ses-prev-vol" style={{ fontSize: 14, fontWeight: 900 }}>{previousVolume || '尚無歷史紀錄'}</span>
+          </div>
         </div>
       </main>
 
@@ -391,6 +489,36 @@ export const WorkoutSessionView: React.FC<WorkoutSessionViewProps> = ({
                 }}
               >
                 確定刪除
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* Confirm Remove Drop-Set Modal */}
+      {confirmDelDropIdx !== null && entry.logs[confirmDelDropIdx] && (
+        <div className="modal-portal" role="dialog" aria-modal="true">
+          <div className="sheet-scrim" onClick={() => setConfirmDelDropIdx(null)} />
+          <div className="modal-box">
+            <div style={{ fontSize: 18, fontWeight: 900, marginBottom: 8 }}>移除第 {confirmDelDropIdx + 1} 組遞減紀錄？</div>
+            <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--ink-soft)', lineHeight: 1.5, marginBottom: 18 }}>
+              確定要移除第 {confirmDelDropIdx + 1} 組的遞減接續重量與次數嗎？
+            </div>
+            <div style={{ display: 'flex', gap: 8 }}>
+              <button type="button" className="btn-flat" style={{ flex: 1, minHeight: 46 }} onClick={() => setConfirmDelDropIdx(null)}>取消</button>
+              <button
+                type="button"
+                className="btn-flat is-coral"
+                style={{ flex: 1, minHeight: 46 }}
+                onClick={() => {
+                  const target = confirmDelDropIdx;
+                  setConfirmDelDropIdx(null);
+                  onUpdateEntry(p => ({
+                    ...p,
+                    logs: p.logs.map((item, i) => (i === target ? { ...item, isDropSet: false, dropWeight: undefined, dropReps: undefined } : item)),
+                  }));
+                }}
+              >
+                確定移除
               </button>
             </div>
           </div>

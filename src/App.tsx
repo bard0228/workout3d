@@ -5,7 +5,7 @@ import { buildDefaultHistory } from './data/defaultData';
 import { buildMapped101Exercises } from './data/catalog';
 import { loadActiveWorkout, loadExercises, loadHistory, saveActiveWorkout, saveExercises, saveHistory } from './lib/storage';
 import { ymdTaipei } from './lib/date';
-import { getLastExerciseDefaults, getRecommendedCategory, reorderExercisesByIds } from './lib/workout';
+import { getLastExerciseDefaults, getPreviousExerciseSummary, getRecommendedCategory, reorderExercisesByIds } from './lib/workout';
 import { useBackHandler } from './lib/backNav';
 import type { MigrationResult } from './lib/migration';
 import {
@@ -387,24 +387,10 @@ export const App: React.FC = () => {
   const activeEx = activeWorkout ? exercises.find(e => e.id === activeWorkout.activeExerciseId) : undefined;
   const activeEntry = activeWorkout && activeEx ? activeWorkout.entries[activeEx.id] : undefined;
 
-  const previousBest = useMemo(() => {
-    if (!activeEx) return null;
-    const matched = history.filter(
-      h => !h.deletedAt && (h.exerciseId === activeEx.id || h.exerciseName.trim() === activeEx.name.trim())
-    );
-    let best: { weight: number; reps: number; rir?: number | null; unit: string } | null = null;
-    for (const h of matched) {
-      for (const s of h.detailedSets) {
-        if (s.isWarmup) continue;
-        if (!best || s.weight > best.weight || (s.weight === best.weight && s.reps > best.reps)) {
-          best = { weight: s.weight, reps: s.reps, rir: s.rir, unit: s.weightUnit || 'kg' };
-        }
-      }
-    }
-    if (!best) return null;
-    const rirText = best.rir != null ? ` RIR${best.rir >= 5 ? '5+' : best.rir}` : '';
-    return `${best.weight} ${best.unit} × ${best.reps}${rirText}`;
-  }, [activeEx, history]);
+  const previousSummary = useMemo(() => {
+    if (!activeEx || !activeEntry) return { bestText: null, lastVolumeText: null };
+    return getPreviousExerciseSummary(activeEx, history, activeEntry.weightUnit, activeEntry.isDuration);
+  }, [activeEx, activeEntry, history]);
 
   const switchableExercises = useMemo(() => {
     if (!activeWorkout) return [];
@@ -453,6 +439,7 @@ export const App: React.FC = () => {
           )}
           <ExercisePickerView
             exercises={exercises}
+            history={history}
             initialCategory={pickerCategory}
             hasActiveLoggedSets={hasActiveLoggedSets}
             isTransitionPreview={pullingPicker}
@@ -471,7 +458,8 @@ export const App: React.FC = () => {
         <WorkoutSessionView
           exercise={activeEx}
           entry={activeEntry}
-          previousBest={previousBest}
+          previousBest={previousSummary.bestText}
+          previousVolume={previousSummary.lastVolumeText}
           switchableExercises={switchableExercises}
           onUpdateEntry={updater => {
             setActiveWorkout(prev => {
